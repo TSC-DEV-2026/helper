@@ -25,7 +25,7 @@ def _label(request: Request) -> str | None:
     response_model=Envelope[SessionOut],
     summary="Login",
     description=(
-        "CPF e senha conferidos no Auther. Só entra quem tem vínculo ativo no Helpr "
+        "CPF e senha conferidos no Auther. Só entra quem tem vínculo ativo no Helper "
         "(admin ou atendente). Grava os cookies de sessão."
     ),
 )

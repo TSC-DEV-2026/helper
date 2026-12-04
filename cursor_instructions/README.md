@@ -1,8 +1,8 @@
-﻿# Pacote de Instruções para Cursor — Helpr
+# Pacote de Instruções para Cursor — Helper
 
-Este pacote consolida as decisões funcionais do **Helpr**, plataforma interna de atendimento (chat).
+Este pacote consolida as decisões funcionais do **Helper**, plataforma interna de atendimento (chat).
 
-O nome provisório (e atual) do produto é **Helpr**.
+O nome provisório (e atual) do produto é **Helper**.
 
 ## Ordem recomendada de leitura
 

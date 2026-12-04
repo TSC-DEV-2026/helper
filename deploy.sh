@@ -5,4 +5,4 @@ cd "$(dirname "$0")"
 
 git pull
 docker compose -f docker-compose.prod.yml up -d --build
-docker compose -f docker-compose.prod.yml exec -T helpr-api alembic upgrade head
+docker compose -f docker-compose.prod.yml exec -T helper-api alembic upgrade head

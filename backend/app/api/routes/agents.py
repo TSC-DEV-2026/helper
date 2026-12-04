@@ -73,7 +73,7 @@ def create_agent(
     summary="Atualizar atendente",
     description=(
         "Somente admin. Desativa/reativa (active) ou muda o papel. "
-        "O Helpr precisa manter pelo menos um admin ativo."
+        "O Helper precisa manter pelo menos um admin ativo."
     ),
 )
 def update_agent(

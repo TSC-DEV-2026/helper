@@ -1,6 +1,6 @@
-# Helpr
+# Helper
 
-Atendimento interno (chat de suporte). **Não é comercial**: sem tenants, planos ou cadastro de empresa. O login é pelo **Auther**; o Helpr só guarda o vínculo local (`admin` ou `agent`), as conversas e as mensagens.
+Atendimento interno (chat de suporte). **Não é comercial**: sem tenants, planos ou cadastro de empresa. O login é pelo **Auther**; o Helper só guarda o vínculo local (`admin` ou `agent`), as conversas e as mensagens.
 
 Escopo de produto: [`cursor_instructions/`](cursor_instructions/README.md).
 
@@ -16,7 +16,7 @@ Ainda **não** há widget nem integração com o Sistema Ponto.
 ## Pré-requisitos
 
 - Python 3.11+ e Node 20+
-- PostgreSQL com um banco vazio (ex.: `helpr`) — localmente o `rodar.ps1` abre o túnel na porta **5435**
+- PostgreSQL com um banco vazio (ex.: `Helper`) — localmente o `rodar.ps1` abre o túnel na porta **5435**
 - **Auther rodando em `http://localhost:8001`**, com uma `AUTHENTICATOR_API_KEY` válida (a mesma chave das rotas `/api/v1/internal` do Auther)
 
 ## Atalho local (como Auther / Ponto)
@@ -40,7 +40,7 @@ uvicorn main:app --reload --port 8004
 
 No `.env`:
 
-- `DATABASE_URL` — ex.: `postgresql+psycopg://postgres:postgres@localhost:5435/helpr`
+- `DATABASE_URL` — ex.: `postgresql+psycopg://postgres:postgres@localhost:5435/helper`
 - `AUTHENTICATOR_BASE_URL` / `AUTHENTICATOR_API_KEY` — do Auther
 - `JWT_SECRET_KEY` — qualquer segredo; `python scripts/generate_jwt_keys.py` gera `JWT_PRIVATE_KEY`/`JWT_PUBLIC_KEY` (Ed25519). Sem as chaves, em desenvolvimento a API gera um par por processo e as sessões caem a cada reinício
 - `SEED_ADMIN_CPF`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_FULL_NAME` — primeiro admin. Ao subir, a API cria/acha a pessoa no Auther e grava o vínculo `admin`. Com `SEED_ADMIN_PASSWORD`, a pessoa já fica com senha; sem senha, o Auther convida por e-mail
@@ -64,7 +64,7 @@ Abra <http://localhost:5176>. O Vite faz proxy de `/api` para `http://localhost:
 Mesmo padrão do Auther, na rede `zioncor-prod_zioncor`:
 
 - `backend/Dockerfile` — API na 8004
-- `frontend/Dockerfile` + `nginx.conf` — site com proxy `/api` → `helpr-api:8004`
+- `frontend/Dockerfile` + `nginx.conf` — site com proxy `/api` → `helper-api:8004`
 - `docker-compose.prod.yml`
 - `deploy.sh` — `git pull` + build/up + `alembic upgrade head`
 
@@ -72,7 +72,7 @@ No servidor: preencher `backend/.env` de produção e rodar `bash deploy.sh` (qu
 
 ## Telas
 
-- **Login** — CPF + senha (conferidos no Auther; exige vínculo ativo no Helpr)
+- **Login** — CPF + senha (conferidos no Auther; exige vínculo ativo no Helper)
 - **Atendimentos** — caixa de entrada (abertos / resolvidos / todos), com status, nome, empresa e hora da última mensagem. "Novo atendimento" abre uma conversa de teste (o solicitante é você)
 - **Conversa** — mensagens + campo de resposta (Ctrl+Enter envia), botões Resolver/Reabrir e "Atribuir a mim"
 - **Atendentes** (só admin) — lista, cadastro (CPF, nome, e-mail, papel) e ativar/desativar

@@ -1,47 +1,47 @@
-# Autenticação e relação entre sistemas — Helpr
+# Autenticação e relação entre sistemas — Helper
 
 ## 1. Comparativo
 
-| | Auther | Sistema Ponto | Helpr |
+| | Auther | Sistema Ponto | Helper |
 |---|---|---|---|
 | Comercializado | Não | Sim | Não |
 | “Criar conta da minha empresa” | Não | Sim | Não |
 | Papel | Identidade global | Produto de ponto (SaaS) | Atendimento interno |
 | Login | Próprio | Chama Auther | Chama Auther |
-| Onde o solicitante fala | — | Balão (widget Helpr) | — |
-| Onde o agente trabalha | — | — | Site Helpr |
+| Onde o solicitante fala | — | Balão (widget Helper) | — |
+| Onde o agente trabalha | — | — | Site Helper |
 
-O Helpr é **irmão interno** do Auther na natureza do produto (ferramenta, não vitrine comercial), e **cliente do Auther** no login, como o Ponto.
+O Helper é **irmão interno** do Auther na natureza do produto (ferramenta, não vitrine comercial), e **cliente do Auther** no login, como o Ponto.
 
 ---
 
 ## 2. Auther
 
 - Fonte da verdade de pessoas e senha.
-- Helpr não armazena senha.
-- Admin/atendente do Helpr são pessoas no Auther, com vínculo/papel **no Helpr** (membership local do Helpr: `admin`, `agent` ou equivalente).
+- Helper não armazena senha.
+- Admin/atendente do Helper são pessoas no Auther, com vínculo/papel **no Helper** (membership local do Helper: `admin`, `agent` ou equivalente).
 
 ---
 
-## 3. Sem tenant comercial no Helpr
+## 3. Sem tenant comercial no Helper
 
-- Não há signup público de empresa no Helpr.
-- Não há planos, trial nem billing no Helpr.
-- “Empresa” aparece como **contexto** da conversa vinda do Ponto (para o atendente saber quem é o cliente), não como conta que comprou o Helpr.
+- Não há signup público de empresa no Helper.
+- Não há planos, trial nem billing no Helper.
+- “Empresa” aparece como **contexto** da conversa vinda do Ponto (para o atendente saber quem é o cliente), não como conta que comprou o Helper.
 
 ---
 
-## 4. Papéis no Helpr (banco do Helpr)
+## 4. Papéis no Helper (banco do Helper)
 
 | Papel | Quem |
 |---|---|
 | `admin` | Cadastra atendentes; acesso amplo à operação |
 | `agent` (atendente) | Responde conversas |
 
-Solicitante não precisa de membership Helpr: autentica-se no Ponto e o widget usa essa sessão para falar com a API do Helpr.
+Solicitante não precisa de membership Helper: autentica-se no Ponto e o widget usa essa sessão para falar com a API do Helper.
 
 ---
 
 ## 5. Frase-guia
 
-**Auther autentica. Helpr atende. Ponto só embute o balão.**
+**Auther autentica. Helper atende. Ponto só embute o balão.**

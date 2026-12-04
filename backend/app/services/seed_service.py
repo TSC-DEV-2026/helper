@@ -7,7 +7,7 @@ from app.core.cpf import normalize_cpf
 from app.repositories.membership_repository import MembershipRepository
 from app.services.authenticator_client import AuthenticatorClient
 
-logger = logging.getLogger("helpr.seed")
+logger = logging.getLogger("helper.seed")
 
 
 def seed_admin(db: Session) -> None:

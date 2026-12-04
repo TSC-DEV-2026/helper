@@ -8,7 +8,7 @@ from app.services.auth_service import IssuedSession
 
 
 def use_cookie_transport(request: Request) -> bool:
-    """O Helpr só tem o site (cookie). Bearer é aceito apenas como leitura do access (ex.: Swagger)."""
+    """O Helper só tem o site (cookie). Bearer é aceito apenas como leitura do access (ex.: Swagger)."""
     return True
 
 

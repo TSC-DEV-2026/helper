@@ -18,7 +18,7 @@ from app.schemas.conversation import (
 )
 from app.services.authenticator_client import AuthenticatorClient
 
-logger = logging.getLogger("helpr.conversations")
+logger = logging.getLogger("helper.conversations")
 
 PREVIEW_MAX = 120
 STATUS_FILTERS = {"open", "resolved", "all"}

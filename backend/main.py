@@ -16,7 +16,7 @@ from app.core.limiter import limiter
 from app.db.session import SessionLocal
 from app.services.seed_service import seed_admin
 
-logger = logging.getLogger("helpr")
+logger = logging.getLogger("helper")
 
 
 def configure_logging() -> None:
@@ -44,7 +44,7 @@ def create_app() -> FastAPI:
     redoc = None if settings.is_production else "/redoc"
     openapi = None if settings.is_production else "/openapi.json"
     app = FastAPI(
-        title="Helpr API",
+        title="Helper API",
         description="Atendimento interno (chat de suporte). Login via Auther.",
         lifespan=lifespan,
         docs_url=docs,

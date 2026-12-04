@@ -6,7 +6,7 @@ import httpx
 from app.core.config import settings
 from app.core.exceptions import AppError
 
-logger = logging.getLogger("helpr.authenticator")
+logger = logging.getLogger("helper.authenticator")
 
 
 @dataclass

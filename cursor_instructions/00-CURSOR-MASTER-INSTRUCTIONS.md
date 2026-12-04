@@ -1,8 +1,8 @@
-# Cursor Master Instructions — Helpr
+# Cursor Master Instructions — Helper
 
 ## Objetivo deste documento
 
-Orientar o Cursor a trabalhar no **Helpr** preservando as decisões funcionais já definidas nestes `.md`.
+Orientar o Cursor a trabalhar no **Helper** preservando as decisões funcionais já definidas nestes `.md`.
 
 O foco é **produto, comportamento, papéis, fluxos e integração**. A stack (FastAPI, React/Vite, Auther, Postgres) segue o padrão do workspace e **não deve ser reinventada**.
 
@@ -21,7 +21,7 @@ Antes de alterar qualquer parte do projeto:
 
 ---
 
-## 2. O que o Helpr é
+## 2. O que o Helper é
 
 - Plataforma **interna** de atendimento por chat.
 - **Não** é um produto comercializado (não há “criar conta da minha empresa”, trial, plano nem cobrança).
@@ -32,7 +32,7 @@ Antes de alterar qualquer parte do projeto:
 
 ## 3. Superfícies
 
-### Site do Helpr (subdomínio próprio)
+### Site do Helper (subdomínio próprio)
 
 Onde admin e atendentes trabalham:
 
@@ -47,7 +47,7 @@ Canal de entrada do solicitante:
 
 - balão flutuante padrão de atendimento;
 - abre o chat sem ser um módulo interno do código de ponto;
-- conversa nasce no Helpr.
+- conversa nasce no Helper.
 
 O Ponto **não** guarda mensagens nem filas. Só embute o balão e passa contexto (pessoa / empresa).
 
@@ -59,16 +59,16 @@ O Ponto **não** guarda mensagens nem filas. Só embute o balão e passa context
 |---|---|
 | **Auther** | Identidade (pessoas, CPF/senha) |
 | **Sistema Ponto** | Produto de ponto; hospeda o balão |
-| **Helpr** | Inbox de atendimento; API e site próprios |
+| **Helper** | Inbox de atendimento; API e site próprios |
 
-Não misturar tabelas de chat no banco do Ponto. Não copiar senha/pessoa para o Helpr.
+Não misturar tabelas de chat no banco do Ponto. Não copiar senha/pessoa para o Helper.
 
 ---
 
 ## 5. Nome e pastas
 
-- Produto: **Helpr**
-- Pasta do projeto: `helpr/`
-- Instruções: `helpr/cursor_instructions_atendimento/`
+- Produto: **Helper**
+- Pasta do projeto: `Helper/`
+- Instruções: `Helper/cursor_instructions_atendimento/`
 
-Quando o código nascer, a estrutura esperada no repositório Helpr é a padrão: `backend/`, `frontend/`, `mobile/` (mobile pode nascer vazia se não houver app nesta fase).
+Quando o código nascer, a estrutura esperada no repositório Helper é a padrão: `backend/`, `frontend/`, `mobile/` (mobile pode nascer vazia se não houver app nesta fase).

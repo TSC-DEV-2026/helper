@@ -1,4 +1,4 @@
-# Log — setup inicial do Helpr
+# Log — setup inicial do Helper
 
 **Data:** 2026-12-04  
 **Sessão:** setup inicial (backend + frontend + docs)
@@ -20,7 +20,7 @@
 - `backend/**` — API, Alembic, testes, `.env.example`, `scripts/generate_jwt_keys.py`
 - `frontend/**` — site
 - `mobile/.gitkeep` — pasta do app (vazia)
-- `README.md`, `.gitignore` — raiz do Helpr
+- `README.md`, `.gitignore` — raiz do Helper
 - `_logs/2026-12-04_setup-inicial.md` — este log
 
 ## ✏️ Arquivos modificados
@@ -40,7 +40,7 @@
 ## ⚠️ Decisões tomadas
 
 - Sem trava de conversa: qualquer atendente ativo responde; status só `open|resolved`; mensagem em conversa resolvida reabre; sem polling.
-- Só transporte web (cookie). Sem DPoP/mobile no Helpr por enquanto.
+- Só transporte web (cookie). Sem DPoP/mobile no Helper por enquanto.
 - `agents` também expõe `GET /{id}` e `DELETE` (playbook: 5 rotas por recurso); `conversations` idem (DELETE só admin).
 - Papéis em `memberships.role`: `admin` | `agent`; `active=false` revoga sessões.
 - Componentes de UI escritos à mão no padrão shadcn (cva + Radix Slot/Label) em `components/ui/`, sem rodar o CLI do shadcn.

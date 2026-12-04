@@ -56,7 +56,7 @@ def require_member(request: Request, db: Session = Depends(get_db)) -> Actor:
     actor = get_actor(request)
     membership = MembershipRepository(db).get_by_person(actor.person_id)
     if membership is None or not membership.active:
-        raise AppError(403, "Sem acesso ao Helpr")
+        raise AppError(403, "Sem acesso ao Helper")
     actor.role = membership.role
     return actor
 

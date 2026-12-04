@@ -23,9 +23,9 @@ from app.repositories.session_repository import SessionRepository
 from app.schemas.auth import SessionOut
 from app.services.authenticator_client import AuthenticatorClient, RemotePerson
 
-logger = logging.getLogger("helpr.auth")
+logger = logging.getLogger("helper.auth")
 
-NO_ACCESS = "Sem acesso ao Helpr"
+NO_ACCESS = "Sem acesso ao Helper"
 
 
 def _as_utc(value: datetime) -> datetime:

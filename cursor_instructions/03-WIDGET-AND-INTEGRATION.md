@@ -2,9 +2,9 @@
 
 ## 1. Ideia
 
-O Helpr é **independente** (subdomínio próprio). Dentro do Sistema Ponto existe a opção do **balãozinho de chat**, padrão de atendimento.
+O Helper é **independente** (subdomínio próprio). Dentro do Sistema Ponto existe a opção do **balãozinho de chat**, padrão de atendimento.
 
-O Ponto não implementa o produto de chat. Ele **carrega o canal** (widget) que fala com a API do Helpr.
+O Ponto não implementa o produto de chat. Ele **carrega o canal** (widget) que fala com a API do Helper.
 
 ---
 
@@ -12,7 +12,7 @@ O Ponto não implementa o produto de chat. Ele **carrega o canal** (widget) que 
 
 | Peça | Responsável |
 |---|---|
-| Inbox, mensagens, atendentes, admin | Helpr |
+| Inbox, mensagens, atendentes, admin | Helper |
 | Exibir o balão para quem está logado | Sistema Ponto |
 | Identidade (CPF/senha, person_id) | Auther |
 
@@ -23,28 +23,28 @@ O Ponto não implementa o produto de chat. Ele **carrega o canal** (widget) que 
 - Flutuante, abrir / minimizar.
 - Usuário já autenticado no Ponto: não pedir login de novo no chat.
 - Enviar e receber mensagens de texto.
-- A conversa fica registrada no Helpr.
+- A conversa fica registrada no Helper.
 
 Anexos, indicadores de digitação e push ficam para depois, salvo pedido explícito.
 
 ---
 
-## 4. Contexto enviado ao Helpr
+## 4. Contexto enviado ao Helper
 
-Quando o balão abre ou envia a primeira mensagem, o Helpr precisa saber **quem** está falando. O combinado até agora:
+Quando o balão abre ou envia a primeira mensagem, o Helper precisa saber **quem** está falando. O combinado até agora:
 
 - identificação da pessoa (`person_id` do Auther);
 - contexto da empresa/sessão do Ponto (tenant), para o atendente ver de qual empresa veio o chamado.
 
-A forma exata do token de curta duração / SSO entre Ponto e Helpr ainda pode ser detalhada na implementação; o princípio é: **sessão do Ponto → Helpr sem novo cadastro**.
+A forma exata do token de curta duração / SSO entre Ponto e Helper ainda pode ser detalhada na implementação; o princípio é: **sessão do Ponto → Helper sem novo cadastro**.
 
 ---
 
 ## 5. O que não fazer
 
-- Iframe pesado da inbox inteira do Helpr dentro do Ponto.
+- Iframe pesado da inbox inteira do Helper dentro do Ponto.
 - Tabelas de mensagem no banco do Ponto.
-- Tratar o Helpr como rota interna `/chat` do monólito do Ponto.
+- Tratar o Helper como rota interna `/chat` do monólito do Ponto.
 
 ---
 

@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 function Test-Listening([int] $port) {
@@ -356,7 +356,7 @@ function Start-Dev($file, $arguments, $directory, [switch] $NewWindow, $WindowTi
 }
 
 function Start-Backend {
-    Start-Dev $python @("-m", "uvicorn", "main:app", "--reload", "--host", "0.0.0.0", "--port", "8004") (Join-Path $root "backend") -NewWindow -WindowTitle "Helpr - backend"
+    Start-Dev $python @("-m", "uvicorn", "main:app", "--reload", "--host", "0.0.0.0", "--port", "8004") (Join-Path $root "backend") -NewWindow -WindowTitle "Helper - backend"
 }
 
 $backend = $null

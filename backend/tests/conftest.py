@@ -1,6 +1,6 @@
 import os
 
-os.environ["DATABASE_URL"] = "postgresql+psycopg://user:pass@localhost:5432/helpr"
+os.environ["DATABASE_URL"] = "postgresql+psycopg://user:pass@localhost:5432/helper"
 os.environ["JWT_SECRET_KEY"] = "test-secret"
 os.environ["AUTHENTICATOR_API_KEY"] = "test-key"
 os.environ["AUTHENTICATOR_BASE_URL"] = "http://localhost:8001"

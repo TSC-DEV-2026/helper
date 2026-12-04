@@ -1,8 +1,8 @@
-# Escopo do site Helpr (admin e atendentes)
+# Escopo do site Helper (admin e atendentes)
 
 ## 1. Finalidade
 
-O site no subdomínio do Helpr é a superfície de **administração e operação do atendimento**.
+O site no subdomínio do Helper é a superfície de **administração e operação do atendimento**.
 
 Não é a superfície do solicitante (isso é o balão no Ponto).
 
@@ -13,7 +13,7 @@ Não é a superfície do solicitante (isso é o balão no Ponto).
 - Tela de login com aspecto parecido ao do Sistema Ponto.
 - A senha é conferida no **Auther**.
 - Não há “criar conta da minha empresa”.
-- Quem entra é admin ou atendente já autorizado no Helpr.
+- Quem entra é admin ou atendente já autorizado no Helper.
 
 ---
 
@@ -47,7 +47,7 @@ Em cada item, quando disponível:
 
 ---
 
-## 5. Fora do site Helpr nesta fase
+## 5. Fora do site Helper nesta fase
 
 - Configuração visual do balão no Ponto (pode ser flag simples no Ponto depois).
 - Cadastro público.

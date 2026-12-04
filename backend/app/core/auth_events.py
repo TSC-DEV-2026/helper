@@ -6,7 +6,7 @@ import logging
 import time
 from collections import deque
 
-logger = logging.getLogger("helpr.auth")
+logger = logging.getLogger("helper.auth")
 
 _WINDOW = 300.0
 _REUSE_ALERT = 5

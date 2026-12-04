@@ -13,10 +13,10 @@ from app.repositories.session_repository import SessionRepository
 from app.schemas.agent import AgentCreate, AgentOut, AgentUpdate
 from app.services.authenticator_client import AuthenticatorClient
 
-logger = logging.getLogger("helpr.agents")
+logger = logging.getLogger("helper.agents")
 
 ROLES = {"admin", "agent"}
-LAST_ADMIN = "O Helpr precisa de pelo menos um administrador ativo."
+LAST_ADMIN = "O Helper precisa de pelo menos um administrador ativo."
 
 
 class AgentService:

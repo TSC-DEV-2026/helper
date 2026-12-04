@@ -1,42 +1,39 @@
 /** @type {import('tailwindcss').Config} */
-const rgb = (channel) => `rgb(var(${channel}) / <alpha-value>)`
-
 export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        background: rgb("--background"),
-        foreground: rgb("--foreground"),
-        card: rgb("--card"),
-        border: rgb("--border"),
-        muted: {
-          DEFAULT: rgb("--muted"),
-          foreground: rgb("--muted-foreground"),
-        },
+        border: "hsl(var(--border))",
+        background: "hsl(var(--background))",
+        foreground: "hsl(var(--foreground))",
         primary: {
-          DEFAULT: rgb("--primary"),
-          hover: rgb("--primary-hover"),
-          foreground: rgb("--primary-foreground"),
+          DEFAULT: "hsl(var(--primary))",
+          foreground: "hsl(var(--primary-foreground))",
         },
-        brand: {
-          panel: rgb("--brand-panel"),
-          nav: rgb("--brand-nav"),
-          "nav-active": rgb("--brand-nav-active"),
-          "nav-text": rgb("--brand-nav-text"),
-          focus: rgb("--brand-focus"),
+        muted: {
+          DEFAULT: "hsl(var(--muted))",
+          foreground: "hsl(var(--muted-foreground))",
+        },
+        card: {
+          DEFAULT: "hsl(var(--card))",
+          foreground: "hsl(var(--card-foreground))",
+        },
+        destructive: {
+          DEFAULT: "hsl(var(--destructive))",
+          foreground: "hsl(var(--destructive-foreground))",
         },
         success: {
-          DEFAULT: rgb("--success"),
-          soft: rgb("--success-soft"),
+          DEFAULT: "hsl(var(--success))",
+          soft: "hsl(var(--success-soft))",
         },
         warn: {
-          DEFAULT: rgb("--warn"),
-          soft: rgb("--warn-soft"),
+          DEFAULT: "hsl(var(--warn))",
+          soft: "hsl(var(--warn-soft))",
         },
         danger: {
-          DEFAULT: rgb("--danger"),
-          soft: rgb("--danger-soft"),
+          DEFAULT: "hsl(var(--danger))",
+          soft: "hsl(var(--danger-soft))",
         },
       },
     },
