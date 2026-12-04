@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Segurança
+.env
+.env.*
+*.env
+!.env.example
+secrets.json
+*.key
+
+# Banco de dados
+*.db
+*.sqlite
+
+# Ambiente virtual
+venv/
+.venv/
+env/
+
+# Node / Vite
+node_modules/
+dist/
+.vite/
+.cache/
+
+# Logs
+*.log
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# _logs/ deve ser versionado — não adicionar aqui

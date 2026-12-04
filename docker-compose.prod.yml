@@ -1,0 +1,25 @@
+name: helpr
+
+services:
+  helpr-api:
+    build: ./backend
+    container_name: helpr-api
+    env_file: ./backend/.env
+    restart: unless-stopped
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8004", "--proxy-headers", "--forwarded-allow-ips=*"]
+    networks:
+      - zioncor
+
+  helpr-web:
+    build: ./frontend
+    container_name: helpr-web
+    restart: unless-stopped
+    depends_on:
+      - helpr-api
+    networks:
+      - zioncor
+
+networks:
+  zioncor:
+    external: true
+    name: zioncor-prod_zioncor

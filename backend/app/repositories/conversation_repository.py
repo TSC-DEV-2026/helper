@@ -1,0 +1,111 @@
+from datetime import datetime
+
+from sqlalchemy import func
+from sqlalchemy.orm import Session
+
+from app.models.conversation import Conversation
+from app.models.message import Message
+
+
+class ConversationRepository:
+    def __init__(self, db: Session) -> None:
+        self.db = db
+
+    def get(self, conversation_id: int) -> Conversation | None:
+        return self.db.query(Conversation).filter(Conversation.id == conversation_id).one_or_none()
+
+    def list_page(
+        self,
+        *,
+        status: str | None,
+        assignee_person_id: int | None,
+        requester_person_id: int | None,
+        page: int,
+        limit: int,
+    ) -> tuple[list[Conversation], int]:
+        query = self.db.query(Conversation)
+        if status:
+            query = query.filter(Conversation.status == status)
+        if assignee_person_id is not None:
+            query = query.filter(Conversation.assignee_person_id == assignee_person_id)
+        if requester_person_id is not None:
+            query = query.filter(Conversation.requester_person_id == requester_person_id)
+        total = query.count()
+        items = (
+            query.order_by(Conversation.last_message_at.desc(), Conversation.id.desc())
+            .offset((page - 1) * limit)
+            .limit(limit)
+            .all()
+        )
+        return items, total
+
+    def create(
+        self,
+        *,
+        requester_person_id: int,
+        requester_name: str | None,
+        company_label: str | None,
+        now: datetime,
+    ) -> Conversation:
+        row = Conversation(
+            requester_person_id=requester_person_id,
+            requester_name=requester_name,
+            company_label=company_label,
+            status="open",
+            created_at=now,
+            updated_at=now,
+            last_message_at=now,
+        )
+        self.db.add(row)
+        self.db.flush()
+        return row
+
+    def save(self, row: Conversation) -> Conversation:
+        self.db.add(row)
+        self.db.flush()
+        return row
+
+    def delete(self, row: Conversation) -> None:
+        self.db.delete(row)
+        self.db.flush()
+
+    def add_message(
+        self,
+        *,
+        conversation_id: int,
+        author_person_id: int,
+        author_role: str,
+        body: str,
+        now: datetime,
+    ) -> Message:
+        row = Message(
+            conversation_id=conversation_id,
+            author_person_id=author_person_id,
+            author_role=author_role,
+            body=body,
+            created_at=now,
+        )
+        self.db.add(row)
+        self.db.flush()
+        return row
+
+    def list_messages(self, conversation_id: int) -> list[Message]:
+        return (
+            self.db.query(Message)
+            .filter(Message.conversation_id == conversation_id)
+            .order_by(Message.created_at.asc(), Message.id.asc())
+            .all()
+        )
+
+    def last_message_bodies(self, conversation_ids: list[int]) -> dict[int, str]:
+        """Corpo da última mensagem de cada conversa (uma consulta só)."""
+        if not conversation_ids:
+            return {}
+        latest = (
+            self.db.query(func.max(Message.id))
+            .filter(Message.conversation_id.in_(conversation_ids))
+            .group_by(Message.conversation_id)
+            .subquery()
+        )
+        rows = self.db.query(Message.conversation_id, Message.body).filter(Message.id.in_(latest)).all()
+        return {int(conv_id): str(body) for conv_id, body in rows}
