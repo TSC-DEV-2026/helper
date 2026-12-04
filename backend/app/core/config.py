@@ -21,6 +21,7 @@ class Settings(BaseSettings):
 
     SEED_ADMIN_CPF: str = ""
     SEED_ADMIN_EMAIL: str = ""
+    SEED_ADMIN_PASSWORD: str = ""
     SEED_ADMIN_FULL_NAME: str = ""
 
     model_config = SettingsConfigDict(

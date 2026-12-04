@@ -11,7 +11,7 @@ logger = logging.getLogger("helpr.seed")
 
 
 def seed_admin(db: Session) -> None:
-    """Garante a pessoa do primeiro admin no Auther (sem senha) e o vínculo admin local."""
+    """Garante a pessoa do primeiro admin no Auther e o vínculo admin local."""
     if not all(
         (
             settings.SEED_ADMIN_CPF.strip(),
@@ -20,12 +20,13 @@ def seed_admin(db: Session) -> None:
         )
     ):
         return
+    password = settings.SEED_ADMIN_PASSWORD.strip() or None
     try:
         person_id, _created = AuthenticatorClient().upsert_person(
             cpf=normalize_cpf(settings.SEED_ADMIN_CPF),
             email=settings.SEED_ADMIN_EMAIL.strip().lower(),
             full_name=settings.SEED_ADMIN_FULL_NAME.strip(),
-            password=None,
+            password=password,
             redirect_url=settings.PUBLIC_APP_URL,
         )
         memberships = MembershipRepository(db)

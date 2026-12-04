@@ -1,11 +1,34 @@
 name: helpr
 
 services:
+  helpr-db:
+    image: postgres:16-alpine
+    container_name: helpr-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: helpr
+      POSTGRES_PASSWORD: helpr
+      POSTGRES_DB: helpr
+    ports:
+      - "127.0.0.1:5435:5432"
+    volumes:
+      - helpr_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U helpr -d helpr"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - zioncor
+
   helpr-api:
     build: ./backend
     container_name: helpr-api
     env_file: ./backend/.env
     restart: unless-stopped
+    depends_on:
+      helpr-db:
+        condition: service_healthy
     command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8004", "--proxy-headers", "--forwarded-allow-ips=*"]
     networks:
       - zioncor
@@ -18,6 +41,9 @@ services:
       - helpr-api
     networks:
       - zioncor
+
+volumes:
+  helpr_pgdata:
 
 networks:
   zioncor:

@@ -43,7 +43,7 @@ No `.env`:
 - `DATABASE_URL` — ex.: `postgresql+psycopg://postgres:postgres@localhost:5435/helpr`
 - `AUTHENTICATOR_BASE_URL` / `AUTHENTICATOR_API_KEY` — do Auther
 - `JWT_SECRET_KEY` — qualquer segredo; `python scripts/generate_jwt_keys.py` gera `JWT_PRIVATE_KEY`/`JWT_PUBLIC_KEY` (Ed25519). Sem as chaves, em desenvolvimento a API gera um par por processo e as sessões caem a cada reinício
-- `SEED_ADMIN_CPF`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_FULL_NAME` — primeiro admin. Ao subir, a API cria/acha a pessoa no Auther (sem senha) e grava o vínculo `admin`. Se a pessoa **já existe** no Auther com senha, é só entrar com ela; se é nova, ela recebe o convite do Auther por e-mail para definir a senha
+- `SEED_ADMIN_CPF`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_FULL_NAME` — primeiro admin. Ao subir, a API cria/acha a pessoa no Auther e grava o vínculo `admin`. Com `SEED_ADMIN_PASSWORD`, a pessoa já fica com senha; sem senha, o Auther convida por e-mail
 
 Swagger: <http://localhost:8004/docs> (desligado com `ENVIRONMENT=production`).
 
