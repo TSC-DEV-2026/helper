@@ -19,7 +19,10 @@ def _same(left: str, right: str) -> bool:
 def _needs_csrf(request: Request) -> bool:
     if request.method not in ("POST", "PUT", "DELETE"):
         return False
-    if not request.url.path.startswith("/api/v1"):
+    path = request.url.path
+    if not path.startswith("/api/v1"):
+        return False
+    if path.startswith("/api/v1/internal") or path.startswith("/api/v1/widget"):
         return False
     authorization = request.headers.get("authorization", "")
     if authorization.lower().startswith("bearer "):

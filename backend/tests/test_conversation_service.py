@@ -30,6 +30,9 @@ class Msg:
     author_role: str
     body: str
     created_at: datetime
+    attachment_key: str | None = None
+    attachment_name: str | None = None
+    attachment_content_type: str | None = None
 
 
 class FakeConversationRepo:
@@ -79,13 +82,37 @@ class FakeConversationRepo:
         self.convs.remove(row)
         self.msgs = [m for m in self.msgs if m.conversation_id != row.id]
 
-    def add_message(self, *, conversation_id, author_person_id, author_role, body, now):
-        msg = Msg(len(self.msgs) + 1, conversation_id, author_person_id, author_role, body, now)
+    def add_message(
+        self,
+        *,
+        conversation_id,
+        author_person_id,
+        author_role,
+        body,
+        now,
+        attachment_key=None,
+        attachment_name=None,
+        attachment_content_type=None,
+    ):
+        msg = Msg(
+            len(self.msgs) + 1,
+            conversation_id,
+            author_person_id,
+            author_role,
+            body,
+            now,
+            attachment_key,
+            attachment_name,
+            attachment_content_type,
+        )
         self.msgs.append(msg)
         return msg
 
-    def list_messages(self, conversation_id):
-        return [m for m in self.msgs if m.conversation_id == conversation_id]
+    def list_messages(self, conversation_id, *, after_id=None):
+        rows = [m for m in self.msgs if m.conversation_id == conversation_id]
+        if after_id:
+            rows = [m for m in rows if m.id > after_id]
+        return rows
 
     def last_message_bodies(self, ids):
         out = {}

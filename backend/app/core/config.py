@@ -18,6 +18,16 @@ class Settings(BaseSettings):
     COOKIE_SAMESITE: str = "lax"
     AUTHENTICATOR_BASE_URL: str = "http://localhost:8001"
     AUTHENTICATOR_API_KEY: str
+    # Chave para o Ponto (e outros sistemas) mintarem sessão do widget
+    INTERNAL_API_KEY: str = ""
+
+    R2_ACCOUNT_ID: str = ""
+    R2_ACCESS_KEY_ID: str = ""
+    R2_SECRET_ACCESS_KEY: str = ""
+    R2_BUCKET: str = ""
+    R2_ENDPOINT: str = ""
+
+    WIDGET_TOKEN_HOURS: int = 8
 
     SEED_ADMIN_CPF: str = ""
     SEED_ADMIN_EMAIL: str = ""

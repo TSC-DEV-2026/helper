@@ -3,11 +3,11 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-ConversationStatus = Literal["open", "resolved"]
+ConversationStatus = Literal["open", "resolved", "closed"]
 
 
 class MessageCreate(BaseModel):
-    body: str = Field(min_length=1, max_length=5000)
+    body: str = Field(default="", max_length=5000)
 
 
 class MessageOut(BaseModel):
@@ -17,6 +17,9 @@ class MessageOut(BaseModel):
     author_name: str | None = None
     author_role: str
     body: str
+    attachment_name: str | None = None
+    attachment_content_type: str | None = None
+    attachment_url: str | None = None
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
@@ -53,3 +56,21 @@ class ConversationOut(BaseModel):
 
 class ConversationDetailOut(ConversationOut):
     messages: list[MessageOut] = []
+
+
+class WidgetSessionCreate(BaseModel):
+    person_id: int = Field(ge=1)
+    full_name: str = Field(min_length=1, max_length=255)
+    company_label: str = Field(min_length=1, max_length=255)
+    tenant_id: int = Field(ge=1)
+
+
+class WidgetSessionOut(BaseModel):
+    access_token: str
+    token_type: str = "Bearer"
+    expires_at: datetime
+    api_base: str
+
+
+class WidgetConversationCreate(BaseModel):
+    first_message: str = Field(min_length=1, max_length=5000)

@@ -6,6 +6,7 @@ import type { Conversation, ConversationStatusFilter } from "@/types/api"
 import { apiErrorMessage } from "@/utils/api-error"
 
 const LIMIT = 15
+const POLL_MS = 5000
 
 type SearchFilters = {
   companyLabel: string
@@ -21,27 +22,38 @@ export function useInbox() {
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
 
-  const load = useCallback(async () => {
-    setLoading(true)
-    try {
-      const result = await conversationService.list({
-        page,
-        limit: LIMIT,
-        status,
-        company_label: companyLabel || undefined,
-        q: q || undefined,
-      })
-      setItems(result.items)
-      setTotal(result.total)
-    } catch (error) {
-      toastError(apiErrorMessage(error))
-    } finally {
-      setLoading(false)
-    }
-  }, [page, status, companyLabel, q])
+  const load = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoading(true)
+      try {
+        const result = await conversationService.list(
+          {
+            page,
+            limit: LIMIT,
+            status,
+            company_label: companyLabel || undefined,
+            q: q || undefined,
+          },
+          silent,
+        )
+        setItems(result.items)
+        setTotal(result.total)
+      } catch (error) {
+        if (!silent) toastError(apiErrorMessage(error))
+      } finally {
+        if (!silent) setLoading(false)
+      }
+    },
+    [page, status, companyLabel, q],
+  )
 
   useEffect(() => {
     void load()
+  }, [load])
+
+  useEffect(() => {
+    const timer = window.setInterval(() => void load(true), POLL_MS)
+    return () => window.clearInterval(timer)
   }, [load])
 
   function changeStatus(next: ConversationStatusFilter) {
@@ -65,6 +77,6 @@ export function useInbox() {
     setPage,
     changeStatus,
     search,
-    reload: load,
+    reload: () => load(false),
   }
 }

@@ -28,5 +28,7 @@ export function roleLabel(role: string): string {
 }
 
 export function statusLabel(status: string): string {
-  return status === "resolved" ? "Resolvido" : "Aberto"
+  if (status === "resolved") return "Resolvido"
+  if (status === "closed") return "Encerrado"
+  return "Aberto"
 }

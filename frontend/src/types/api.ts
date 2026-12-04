@@ -20,7 +20,7 @@ export type SessionUser = {
   role: Role
 }
 
-export type ConversationStatus = "open" | "resolved"
+export type ConversationStatus = "open" | "resolved" | "closed"
 export type ConversationStatusFilter = ConversationStatus | "all"
 export type AuthorRole = "requester" | "agent" | "admin" | "system"
 
@@ -31,6 +31,9 @@ export type Message = {
   author_name: string | null
   author_role: AuthorRole
   body: string
+  attachment_name: string | null
+  attachment_content_type: string | null
+  attachment_url: string | null
   created_at: string
 }
 

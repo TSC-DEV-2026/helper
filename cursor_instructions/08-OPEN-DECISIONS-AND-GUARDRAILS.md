@@ -45,9 +45,12 @@ Escolhidos para destravar a primeira implementação (`backend/` e `frontend/`).
 
 | Item da seção 2 | Padrão na v1 |
 |---|---|
-| 1. Assumir conversa | **Sem trava.** Qualquer atendente ativo responde em qualquer conversa. O `assignee_person_id` é só um rótulo opcional ("Atribuir a mim" / "Soltar"); não bloqueia ninguém |
-| 2. Status | Só `open` e `resolved` (`Aberto` / `Resolvido`). Mensagem nova em conversa resolvida **reabre** a conversa. Resolver/reabrir grava uma mensagem de sistema (`author_role = system`) |
-| 7. Tempo real | **Sem polling nem WebSocket.** A tela recarrega ao navegar, ao enviar mensagem, ao resolver/reabrir e no botão Atualizar |
+| 1. Assumir conversa | **Sem trava.** Qualquer atendente ativo responde. O `assignee_person_id` é rótulo ("Pegar pra mim" / "Soltar") |
+| 2. Status | `open` / `resolved` / `closed` (`Aberto` / `Resolvido` / `Encerrado`). Mensagem em `resolved` reabre; `closed` bloqueia até reabrir. Ambos os lados podem encerrar |
+| 3. Widget SSO | Ponto chama `POST /internal/widget/sessions` (API key) e o balão usa Bearer `typ=widget` em `/api/v1/widget/*` |
+| 4. Quem vê o balão | Só `admin` e `manager` no Sistemaponto |
+| 6. Anexos | R2 bucket do Helper; imagens + zip/rar; máx. 10 MB |
+| 7. Tempo real | **Polling** (~2,5s na conversa, ~5s na inbox) |
 | 8. Portas | API **8004**, Vite **5176**, túnel DB **5435** (Auther 8001/5433, Ponto 8003/5434) |
 
 Papéis locais: `admin` e `agent` (`memberships`, uma linha por pessoa; `active=false` bloqueia login e revoga sessões). O Helper mantém sempre pelo menos um admin ativo.

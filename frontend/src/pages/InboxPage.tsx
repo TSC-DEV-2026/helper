@@ -18,6 +18,7 @@ import { formatLastActivity } from "@/utils/format"
 const TABS: { value: ConversationStatusFilter; label: string }[] = [
   { value: "open", label: "Abertos" },
   { value: "resolved", label: "Resolvidos" },
+  { value: "closed", label: "Encerrados" },
   { value: "all", label: "Todos" },
 ]
 

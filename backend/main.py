@@ -9,7 +9,7 @@ from slowapi.errors import RateLimitExceeded
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.middleware import CsrfMiddleware, SecurityHeadersMiddleware
-from app.api.routes import agents, auth, conversations, meta
+from app.api.routes import agents, auth, conversations, internal, meta, widget
 from app.core.config import settings
 from app.core.exceptions import AppError
 from app.core.limiter import limiter
@@ -71,6 +71,8 @@ def create_app() -> FastAPI:
     app.include_router(auth.router, prefix="/api/v1")
     app.include_router(agents.router, prefix="/api/v1")
     app.include_router(conversations.router, prefix="/api/v1")
+    app.include_router(widget.router, prefix="/api/v1")
+    app.include_router(internal.router, prefix="/api/v1")
     app.include_router(meta.router, prefix="/api/v1")
     return app
 

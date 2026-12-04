@@ -1,4 +1,14 @@
-import { ArrowLeft, Building2, CheckCircle2, RefreshCw, RotateCcw, Send, UserCheck } from "lucide-react"
+import {
+  ArrowLeft,
+  Building2,
+  CheckCircle2,
+  Paperclip,
+  RefreshCw,
+  RotateCcw,
+  Send,
+  UserCheck,
+  XCircle,
+} from "lucide-react"
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react"
 import { Link, useParams } from "react-router-dom"
 
@@ -14,6 +24,8 @@ import type { Message } from "@/types/api"
 import { cn } from "@/utils/cn"
 import { formatDateTime } from "@/utils/format"
 
+const ACCEPT = "image/png,image/jpeg,image/webp,image/gif,.zip,.rar,application/zip,application/vnd.rar"
+
 function MessageBubble({ message, mine }: { message: Message; mine: boolean }) {
   if (message.author_role === "system") {
     return (
@@ -23,6 +35,7 @@ function MessageBubble({ message, mine }: { message: Message; mine: boolean }) {
     )
   }
   const fromRequester = message.author_role === "requester"
+  const isImage = Boolean(message.attachment_content_type?.startsWith("image/") && message.attachment_url)
   return (
     <div className={cn("flex", fromRequester ? "justify-start" : "justify-end")}>
       <div
@@ -34,7 +47,26 @@ function MessageBubble({ message, mine }: { message: Message; mine: boolean }) {
         <p className={cn("text-xs font-semibold", fromRequester ? "text-muted-foreground" : "text-primary-foreground/80")}>
           {mine ? "Você" : message.author_name || `Pessoa #${message.author_person_id}`}
         </p>
-        <p className="mt-0.5 whitespace-pre-wrap break-words">{message.body}</p>
+        {message.body ? <p className="mt-0.5 whitespace-pre-wrap break-words">{message.body}</p> : null}
+        {message.attachment_url ? (
+          <div className="mt-2">
+            {isImage ? (
+              <a href={message.attachment_url} target="_blank" rel="noreferrer">
+                <img src={message.attachment_url} alt={message.attachment_name || "anexo"} className="max-h-48 rounded-lg" />
+              </a>
+            ) : (
+              <a
+                href={message.attachment_url}
+                target="_blank"
+                rel="noreferrer"
+                className={cn("inline-flex items-center gap-1 underline", fromRequester ? "text-primary" : "text-primary-foreground")}
+              >
+                <Paperclip className="h-3.5 w-3.5" aria-hidden />
+                {message.attachment_name || "Baixar anexo"}
+              </a>
+            )}
+          </div>
+        ) : null}
         <p className={cn("mt-1 text-right text-[11px]", fromRequester ? "text-muted-foreground" : "text-primary-foreground/70")}>
           {formatDateTime(message.created_at)}
         </p>
@@ -47,9 +79,10 @@ export function ConversationPage() {
   const params = useParams()
   const id = Number(params.id)
   const userId = useAuthStore((state) => state.user?.person_id)
-  const { conversation, loading, busy, reload, send, setStatus, assign } = useConversation(id)
+  const { conversation, loading, busy, reload, send, sendFile, setStatus, assign } = useConversation(id)
   const [draft, setDraft] = useState("")
   const bottomRef = useRef<HTMLDivElement>(null)
+  const fileRef = useRef<HTMLInputElement>(null)
   const messageCount = conversation?.messages.length ?? 0
 
   useEffect(() => {
@@ -60,9 +93,14 @@ export function ConversationPage() {
     event?.preventDefault()
     const body = draft.trim()
     if (!body || busy) return
-    if (await send(body)) {
-      setDraft("")
-    }
+    if (await send(body)) setDraft("")
+  }
+
+  async function onPickFile(file: File | undefined) {
+    if (!file || busy) return
+    await sendFile(file, draft.trim())
+    setDraft("")
+    if (fileRef.current) fileRef.current.value = ""
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -92,7 +130,9 @@ export function ConversationPage() {
     )
   }
 
+  const closed = conversation.status === "closed"
   const resolved = conversation.status === "resolved"
+  const ended = closed || resolved
   const assignedToMe = conversation.assignee_person_id === userId
 
   return (
@@ -121,7 +161,7 @@ export function ConversationPage() {
             {conversation.assignee_name ? <span>Responsável: {conversation.assignee_name}</span> : null}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="ghost" size="sm" onClick={() => void reload()} aria-label="Atualizar conversa">
             <RefreshCw className="h-4 w-4" aria-hidden />
           </Button>
@@ -132,19 +172,25 @@ export function ConversationPage() {
           ) : (
             <Button variant="outline" size="sm" disabled={busy || userId === undefined} onClick={() => userId !== undefined && void assign(userId)}>
               <UserCheck className="h-4 w-4" aria-hidden />
-              Atribuir a mim
+              Pegar pra mim
             </Button>
           )}
-          {resolved ? (
+          {ended ? (
             <Button variant="outline" size="sm" disabled={busy} onClick={() => void setStatus("open")}>
               <RotateCcw className="h-4 w-4" aria-hidden />
               Reabrir
             </Button>
           ) : (
-            <Button variant="success" size="sm" disabled={busy} onClick={() => void setStatus("resolved")}>
-              <CheckCircle2 className="h-4 w-4" aria-hidden />
-              Resolver
-            </Button>
+            <>
+              <Button variant="success" size="sm" disabled={busy} onClick={() => void setStatus("resolved")}>
+                <CheckCircle2 className="h-4 w-4" aria-hidden />
+                Resolver
+              </Button>
+              <Button variant="outline" size="sm" disabled={busy} onClick={() => void setStatus("closed")}>
+                <XCircle className="h-4 w-4" aria-hidden />
+                Encerrar
+              </Button>
+            </>
           )}
         </div>
       </div>
@@ -160,21 +206,35 @@ export function ConversationPage() {
         <div ref={bottomRef} />
       </Card>
 
-      <form className="mt-3 flex items-end gap-2" onSubmit={submit}>
-        <Textarea
-          rows={2}
-          placeholder={resolved ? "Enviar uma mensagem reabre o atendimento…" : "Escreva uma resposta (Ctrl+Enter envia)"}
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          onKeyDown={onKeyDown}
-          maxLength={5000}
-          aria-label="Mensagem"
-        />
-        <Button type="submit" size="lg" disabled={busy || !draft.trim()}>
-          {busy ? <Spinner /> : <Send className="h-4 w-4" aria-hidden />}
-          Enviar
-        </Button>
-      </form>
+      {closed ? (
+        <p className="mt-3 text-center text-sm text-muted-foreground">Atendimento encerrado. Reabra para continuar.</p>
+      ) : (
+        <form className="mt-3 flex items-end gap-2" onSubmit={submit}>
+          <input
+            ref={fileRef}
+            type="file"
+            className="hidden"
+            accept={ACCEPT}
+            onChange={(event) => void onPickFile(event.target.files?.[0])}
+          />
+          <Button type="button" variant="outline" size="lg" disabled={busy} onClick={() => fileRef.current?.click()} aria-label="Anexar arquivo">
+            <Paperclip className="h-4 w-4" aria-hidden />
+          </Button>
+          <Textarea
+            rows={2}
+            placeholder={resolved ? "Enviar uma mensagem reabre o atendimento…" : "Escreva uma resposta (Ctrl+Enter envia)"}
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={onKeyDown}
+            maxLength={5000}
+            aria-label="Mensagem"
+          />
+          <Button type="submit" size="lg" disabled={busy || !draft.trim()}>
+            {busy ? <Spinner /> : <Send className="h-4 w-4" aria-hidden />}
+            Enviar
+          </Button>
+        </form>
+      )}
     </div>
   )
 }

@@ -3,7 +3,9 @@ from __future__ import annotations
 import logging
 from datetime import datetime, timezone
 
+from app.core.config import settings
 from app.core.exceptions import AppError
+from app.core.security import create_widget_token
 from app.models.conversation import Conversation
 from app.models.message import Message
 from app.repositories.conversation_repository import ConversationRepository
@@ -15,13 +17,19 @@ from app.schemas.conversation import (
     ConversationUpdate,
     MessageCreate,
     MessageOut,
+    WidgetConversationCreate,
+    WidgetSessionCreate,
+    WidgetSessionOut,
 )
 from app.services.authenticator_client import AuthenticatorClient
+from app.services.storage_service import StorageService
 
 logger = logging.getLogger("helper.conversations")
 
 PREVIEW_MAX = 120
-STATUS_FILTERS = {"open", "resolved", "all"}
+STATUS_FILTERS = {"open", "resolved", "closed", "all"}
+ACTIVE_STATUSES = {"open"}
+ENDED_STATUSES = {"resolved", "closed"}
 
 
 def _now() -> datetime:
@@ -41,10 +49,12 @@ class ConversationService:
         conversations: ConversationRepository,
         memberships: MembershipRepository,
         authenticator: AuthenticatorClient,
+        storage: StorageService | None = None,
     ) -> None:
         self.conversations = conversations
         self.memberships = memberships
         self.authenticator = authenticator
+        self.storage = storage or StorageService()
 
     # ------------------------------------------------------------------ leitura
 
@@ -75,9 +85,39 @@ class ConversationService:
         names = self._names([row.assignee_person_id for row in rows if row.assignee_person_id])
         return [self._out(row, names, previews.get(row.id)) for row in rows], total
 
-    def get(self, conversation_id: int) -> ConversationDetailOut:
+    def get(self, conversation_id: int, *, after_message_id: int | None = None) -> ConversationDetailOut:
         row = self._row(conversation_id)
-        return self._detail(row)
+        return self._detail(row, after_message_id=after_message_id)
+
+    def list_for_requester(
+        self,
+        person_id: int,
+        *,
+        page: int,
+        limit: int,
+        status: str = "open",
+    ) -> tuple[list[ConversationOut], int]:
+        return self.list(
+            status=status,
+            assignee_person_id=None,
+            requester_person_id=person_id,
+            company_label=None,
+            q=None,
+            page=page,
+            limit=limit,
+        )
+
+    def get_for_requester(
+        self,
+        conversation_id: int,
+        person_id: int,
+        *,
+        after_message_id: int | None = None,
+    ) -> ConversationDetailOut:
+        row = self._row(conversation_id)
+        if row.requester_person_id != person_id:
+            raise AppError(404, "Atendimento não encontrado")
+        return self._detail(row, after_message_id=after_message_id)
 
     # ------------------------------------------------------------------ escrita
 
@@ -100,6 +140,18 @@ class ConversationService:
         logger.info("conversa criada id=%s requester=%s", row.id, requester_id)
         return self._detail(row)
 
+    def create_from_widget(self, person_id: int, full_name: str, company_label: str, data: WidgetConversationCreate) -> ConversationDetailOut:
+        return self.create(
+            person_id,
+            "requester",
+            ConversationCreate(
+                requester_person_id=person_id,
+                requester_name=full_name,
+                company_label=company_label,
+                first_message=data.first_message,
+            ),
+        )
+
     def add_message(
         self,
         conversation_id: int,
@@ -108,12 +160,50 @@ class ConversationService:
         data: MessageCreate,
     ) -> MessageOut:
         row = self._row(conversation_id)
-        body = data.body.strip()
+        body = (data.body or "").strip()
         if not body:
             raise AppError(400, "A mensagem não pode ficar vazia")
+        self._assert_can_message(row)
         now = _now()
         reopened = row.status == "resolved"
         message = self._append(row, actor_person_id, self._author_role(row, actor_person_id, actor_role), body, now)
+        if reopened:
+            row.status = "open"
+            self.conversations.save(row)
+        names = self._names([actor_person_id])
+        return self._message_out(message, names)
+
+    def add_attachment(
+        self,
+        conversation_id: int,
+        actor_person_id: int,
+        actor_role: str,
+        *,
+        filename: str,
+        content_type: str,
+        body: bytes,
+        caption: str = "",
+    ) -> MessageOut:
+        row = self._row(conversation_id)
+        self._assert_can_message(row)
+        key, normalized = self.storage.upload_attachment(
+            conversation_id=row.id,
+            content_type=content_type,
+            body=body,
+            filename=filename,
+        )
+        now = _now()
+        reopened = row.status == "resolved"
+        message = self._append(
+            row,
+            actor_person_id,
+            self._author_role(row, actor_person_id, actor_role),
+            (caption or "").strip(),
+            now,
+            attachment_key=key,
+            attachment_name=(filename or "arquivo")[:255],
+            attachment_content_type=normalized,
+        )
         if reopened:
             row.status = "open"
             self.conversations.save(row)
@@ -125,6 +215,7 @@ class ConversationService:
         now = _now()
         changed_status = None
         if data.status is not None and data.status != row.status:
+            self._assert_status_transition(row.status, data.status)
             row.status = data.status
             changed_status = data.status
         if "assignee_person_id" in data.model_fields_set:
@@ -138,15 +229,39 @@ class ConversationService:
         self.conversations.save(row)
         if changed_status == "resolved":
             self._append(row, actor_person_id, "system", "Conversa marcada como resolvida.", now)
+        elif changed_status == "closed":
+            self._append(row, actor_person_id, "system", "Atendimento encerrado.", now)
         elif changed_status == "open":
             self._append(row, actor_person_id, "system", "Conversa reaberta.", now)
         previews = self.conversations.last_message_bodies([row.id])
         names = self._names([row.assignee_person_id] if row.assignee_person_id else [])
         return self._out(row, names, previews.get(row.id))
 
+    def close_for_requester(self, conversation_id: int, person_id: int) -> ConversationOut:
+        row = self._row(conversation_id)
+        if row.requester_person_id != person_id:
+            raise AppError(404, "Atendimento não encontrado")
+        if row.status == "closed":
+            return self._out(row, self._names([row.assignee_person_id] if row.assignee_person_id else []), None)
+        return self.update(conversation_id, person_id, ConversationUpdate(status="closed"))
+
     def delete(self, conversation_id: int) -> None:
         row = self._row(conversation_id)
         self.conversations.delete(row)
+
+    def mint_widget_session(self, data: WidgetSessionCreate) -> WidgetSessionOut:
+        token, expires = create_widget_token(
+            person_id=data.person_id,
+            full_name=data.full_name,
+            company_label=data.company_label,
+            tenant_id=data.tenant_id,
+        )
+        api_base = settings.PUBLIC_APP_URL.rstrip("/")
+        if not api_base.endswith("/api/v1"):
+            # PUBLIC_APP_URL é o site; o widget chama a API no mesmo host em prod (nginx /api)
+            # Em dev, o Ponto usa HELPER_PUBLIC_URL apontando para a API.
+            api_base = f"{api_base}/api/v1"
+        return WidgetSessionOut(access_token=token, expires_at=expires, api_base=api_base)
 
     # ------------------------------------------------------------------ internos
 
@@ -156,6 +271,20 @@ class ConversationService:
             raise AppError(404, "Atendimento não encontrado")
         return row
 
+    @staticmethod
+    def _assert_can_message(row: Conversation) -> None:
+        if row.status == "closed":
+            raise AppError(400, "Atendimento encerrado")
+
+    @staticmethod
+    def _assert_status_transition(current: str, new: str) -> None:
+        if new not in {"open", "resolved", "closed"}:
+            raise AppError(400, "Status inválido")
+        if current == new:
+            return
+        if new == "open" and current not in ENDED_STATUSES:
+            raise AppError(400, "Status inválido")
+
     def _append(
         self,
         row: Conversation,
@@ -163,6 +292,10 @@ class ConversationService:
         author_role: str,
         body: str,
         now: datetime,
+        *,
+        attachment_key: str | None = None,
+        attachment_name: str | None = None,
+        attachment_content_type: str | None = None,
     ) -> Message:
         message = self.conversations.add_message(
             conversation_id=row.id,
@@ -170,6 +303,9 @@ class ConversationService:
             author_role=author_role,
             body=body,
             now=now,
+            attachment_key=attachment_key,
+            attachment_name=attachment_name,
+            attachment_content_type=attachment_content_type,
         )
         row.last_message_at = now
         row.updated_at = now
@@ -178,12 +314,11 @@ class ConversationService:
 
     @staticmethod
     def _author_role(row: Conversation, actor_person_id: int, actor_role: str) -> str:
-        if row.requester_person_id == actor_person_id:
+        if actor_role == "requester" or row.requester_person_id == actor_person_id:
             return "requester"
         return "admin" if actor_role == "admin" else "agent"
 
     def _names(self, person_ids: list[int]) -> dict[int, str]:
-        """Nomes vêm do autenticador. Falha ao consultar não derruba a tela."""
         ids = sorted({pid for pid in person_ids if pid})
         if not ids:
             return {}
@@ -208,25 +343,42 @@ class ConversationService:
             last_message_at=row.last_message_at,
         )
 
-    @staticmethod
-    def _message_out(message: Message, names: dict[int, str]) -> MessageOut:
+    def _message_out(self, message: Message, names: dict[int, str]) -> MessageOut:
+        url = None
+        if message.attachment_key:
+            try:
+                url = self.storage.presign_get(message.attachment_key, message.attachment_content_type)
+            except AppError:
+                url = None
         return MessageOut(
             id=message.id,
             conversation_id=message.conversation_id,
             author_person_id=message.author_person_id,
             author_name=names.get(message.author_person_id),
             author_role=message.author_role,
-            body=message.body,
+            body=message.body or "",
+            attachment_name=message.attachment_name,
+            attachment_content_type=message.attachment_content_type,
+            attachment_url=url,
             created_at=message.created_at,
         )
 
-    def _detail(self, row: Conversation) -> ConversationDetailOut:
-        messages = self.conversations.list_messages(row.id)
+    def _detail(self, row: Conversation, *, after_message_id: int | None = None) -> ConversationDetailOut:
+        messages = self.conversations.list_messages(row.id, after_id=after_message_id)
         ids = [message.author_person_id for message in messages]
         if row.assignee_person_id:
             ids.append(row.assignee_person_id)
         names = self._names(ids)
-        last_body = messages[-1].body if messages else None
+        if after_message_id:
+            last_body = messages[-1].body if messages else None
+            if last_body is None and messages and messages[-1].attachment_name:
+                last_body = f"Anexo: {messages[-1].attachment_name}"
+        else:
+            all_msgs = messages
+            last_body = None
+            if all_msgs:
+                last = all_msgs[-1]
+                last_body = (last.body or "").strip() or (f"Anexo: {last.attachment_name}" if last.attachment_name else None)
         base = self._out(row, names, last_body)
         return ConversationDetailOut(
             **base.model_dump(),

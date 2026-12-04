@@ -96,28 +96,32 @@ class ConversationRepository:
         author_role: str,
         body: str,
         now: datetime,
+        attachment_key: str | None = None,
+        attachment_name: str | None = None,
+        attachment_content_type: str | None = None,
     ) -> Message:
         row = Message(
             conversation_id=conversation_id,
             author_person_id=author_person_id,
             author_role=author_role,
-            body=body,
+            body=body or "",
+            attachment_key=attachment_key,
+            attachment_name=attachment_name,
+            attachment_content_type=attachment_content_type,
             created_at=now,
         )
         self.db.add(row)
         self.db.flush()
         return row
 
-    def list_messages(self, conversation_id: int) -> list[Message]:
-        return (
-            self.db.query(Message)
-            .filter(Message.conversation_id == conversation_id)
-            .order_by(Message.created_at.asc(), Message.id.asc())
-            .all()
-        )
+    def list_messages(self, conversation_id: int, *, after_id: int | None = None) -> list[Message]:
+        query = self.db.query(Message).filter(Message.conversation_id == conversation_id)
+        if after_id is not None and after_id > 0:
+            query = query.filter(Message.id > after_id)
+        return query.order_by(Message.created_at.asc(), Message.id.asc()).all()
 
     def last_message_bodies(self, conversation_ids: list[int]) -> dict[int, str]:
-        """Corpo da última mensagem de cada conversa (uma consulta só)."""
+        """Preview da última mensagem (texto ou nome do anexo)."""
         if not conversation_ids:
             return {}
         latest = (
@@ -126,5 +130,18 @@ class ConversationRepository:
             .group_by(Message.conversation_id)
             .subquery()
         )
-        rows = self.db.query(Message.conversation_id, Message.body).filter(Message.id.in_(latest)).all()
-        return {int(conv_id): str(body) for conv_id, body in rows}
+        rows = (
+            self.db.query(Message.conversation_id, Message.body, Message.attachment_name)
+            .filter(Message.id.in_(latest))
+            .all()
+        )
+        out: dict[int, str] = {}
+        for conv_id, body, attachment_name in rows:
+            text = (body or "").strip()
+            if text:
+                out[int(conv_id)] = text
+            elif attachment_name:
+                out[int(conv_id)] = f"Anexo: {attachment_name}"
+            else:
+                out[int(conv_id)] = ""
+        return out

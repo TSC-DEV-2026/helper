@@ -145,4 +145,32 @@ def decode_refresh_token(token: str) -> dict:
     return payload
 
 
+def create_widget_token(
+    *,
+    person_id: int,
+    full_name: str,
+    company_label: str,
+    tenant_id: int,
+) -> tuple[str, datetime]:
+    now = utcnow()
+    expires = now + timedelta(hours=max(1, settings.WIDGET_TOKEN_HOURS))
+    payload = {
+        "sub": person_id,
+        "typ": "widget",
+        "name": (full_name or "").strip()[:255],
+        "company_label": (company_label or "").strip()[:255],
+        "tenant_id": tenant_id,
+        "iat": int(now.timestamp()),
+        "exp": int(expires.timestamp()),
+    }
+    return _encode(payload), expires
+
+
+def decode_widget_token(token: str) -> dict:
+    payload = _decode(token)
+    if payload.get("typ") != "widget":
+        raise JWTError("typ inválido")
+    return payload
+
+
 __all__ = ["JWTError"]

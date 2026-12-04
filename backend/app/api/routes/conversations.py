@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
 
 from app.api.dependencies.auth import Actor, require_admin, require_member
 from app.api.dependencies.services import get_conversation_service
 from app.api.responses import json_data
 from app.api.serialization import dump_one, dump_page
+from app.core.exceptions import AppError
 from app.schemas.common import Envelope, Page
 from app.schemas.conversation import (
     ConversationCreate,
@@ -17,6 +18,8 @@ from app.services.conversation_service import ConversationService
 
 router = APIRouter(prefix="/conversations", tags=["conversations"])
 
+MAX_UPLOAD = 10 * 1024 * 1024
+
 
 @router.get(
     "",
@@ -24,7 +27,7 @@ router = APIRouter(prefix="/conversations", tags=["conversations"])
     summary="Listar atendimentos",
     description=(
         "Admin e atendentes. Paginada, mais recente primeiro. Filtros: "
-        "status (open|resolved|all), company_label, q (solicitante, empresa, mensagem ou #id), "
+        "status (open|resolved|closed|all), company_label, q (solicitante, empresa, mensagem ou #id), "
         "assignee_person_id, requester_person_id."
     ),
 )
@@ -56,15 +59,16 @@ def list_conversations(
     "/{conversation_id}",
     response_model=Envelope[ConversationDetailOut],
     summary="Detalhe do atendimento",
-    description="Conversa com todas as mensagens em ordem cronológica.",
+    description="Conversa com mensagens. after_message_id devolve só mensagens novas (polling).",
 )
 def get_conversation(
     conversation_id: int,
     fields: str | None = Query(default=None, max_length=500),
+    after_message_id: int | None = Query(default=None, ge=1),
     _actor: Actor = Depends(require_member),
     service: ConversationService = Depends(get_conversation_service),
 ):
-    return json_data(dump_one(service.get(conversation_id), ConversationDetailOut, fields))
+    return json_data(dump_one(service.get(conversation_id, after_message_id=after_message_id), ConversationDetailOut, fields))
 
 
 @router.post(
@@ -90,7 +94,7 @@ def create_conversation(
     "/{conversation_id}/messages",
     response_model=Envelope[MessageOut],
     summary="Enviar mensagem",
-    description="Qualquer atendente ativo responde (sem trava). Mensagem em conversa resolvida reabre a conversa.",
+    description="Qualquer atendente ativo responde. Mensagem em conversa resolvida reabre. Encerrada bloqueia.",
     status_code=201,
 )
 def send_message(
@@ -103,12 +107,41 @@ def send_message(
     return json_data(dump_one(message, MessageOut, None), status_code=201)
 
 
+@router.post(
+    "/{conversation_id}/attachments",
+    response_model=Envelope[MessageOut],
+    summary="Enviar anexo",
+    description="Imagens (png/jpeg/webp/gif), zip e rar. Máx. 10 MB.",
+    status_code=201,
+)
+async def send_attachment(
+    conversation_id: int,
+    file: UploadFile = File(...),
+    caption: str = Form(default=""),
+    actor: Actor = Depends(require_member),
+    service: ConversationService = Depends(get_conversation_service),
+):
+    raw = await file.read()
+    if len(raw) > MAX_UPLOAD:
+        raise AppError(400, "Tamanho de arquivo inválido (máx. 10 MB)")
+    message = service.add_attachment(
+        conversation_id,
+        actor.person_id,
+        actor.role or "agent",
+        filename=file.filename or "arquivo",
+        content_type=file.content_type or "application/octet-stream",
+        body=raw,
+        caption=caption,
+    )
+    return json_data(dump_one(message, MessageOut, None), status_code=201)
+
+
 @router.put(
     "/{conversation_id}",
     response_model=Envelope[ConversationOut],
     summary="Atualizar atendimento",
     description=(
-        "Altera o status (open|resolved) e/ou o responsável. "
+        "Altera o status (open|resolved|closed) e/ou o responsável. "
         "Enviar assignee_person_id null remove o responsável; omitir não altera."
     ),
 )
