@@ -1,6 +1,6 @@
 from typing import Generic, TypeVar
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 T = TypeVar("T")
 
@@ -19,3 +19,9 @@ class Page(BaseModel, Generic[T]):
     total: int
     page: int
     limit: int
+
+
+class MessageOut(BaseModel):
+    message: str
+
+    model_config = ConfigDict(from_attributes=True)

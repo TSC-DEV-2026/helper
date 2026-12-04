@@ -91,6 +91,23 @@ class AuthenticatorClient:
             auth_version=int(data["auth_version"]),
         )
 
+    def forgot_password(self, email: str, redirect_url: str) -> None:
+        self._request("POST", "/auth/forgot-password", {"email": email, "redirect_url": redirect_url})
+
+    def reset_password(self, token: str, new_password: str) -> None:
+        self._request("POST", "/auth/reset-password", {"token": token, "new_password": new_password})
+
+    def change_password(self, person_id: int, current_password: str, new_password: str) -> None:
+        self._request(
+            "POST",
+            "/auth/change-password",
+            {
+                "person_id": person_id,
+                "current_password": current_password,
+                "new_password": new_password,
+            },
+        )
+
     def _request(self, method: str, path: str, body: dict | None = None) -> dict:
         data = self._read(self._send(method, path, body))
         if not isinstance(data, dict):

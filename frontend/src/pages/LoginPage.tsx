@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react"
-import { Navigate } from "react-router-dom"
+import { Link, Navigate } from "react-router-dom"
 
 import { PublicFrame } from "@/components/PublicFrame"
 import { Button } from "@/components/ui/button"
@@ -62,6 +62,9 @@ export function LoginPage() {
         <Button type="submit" className="w-full" disabled={submitting}>
           Entrar
         </Button>
+        <Link to={ROUTES.forgotPassword} className="block text-center text-sm text-muted-foreground">
+          Esqueci a senha
+        </Link>
       </form>
     </PublicFrame>
   )

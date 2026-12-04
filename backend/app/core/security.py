@@ -16,6 +16,13 @@ CSRF_ID = "q9c"
 REUSE_GRACE_SECONDS = 15
 EDDSA = "EdDSA"
 HS256 = "HS256"
+PASSWORD_MIN = 8
+PASSWORD_MAX = 72
+
+
+def validate_password(password: str) -> None:
+    if len(password) < PASSWORD_MIN or len(password) > PASSWORD_MAX:
+        raise AppError(400, "A senha deve ter entre 8 e 72 caracteres")
 
 
 def access_cookie() -> str:

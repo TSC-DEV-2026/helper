@@ -3,7 +3,8 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
 from app.core.auth_events import log_auth_version_bump, log_refresh_reuse, log_sid_revoked
-from app.core.cpf import normalize_cpf
+from app.core.config import settings
+from app.core.cpf import normalize_cpf, normalize_email
 from app.core.exceptions import AppError
 from app.core.security import (
     JWTError,
@@ -15,6 +16,7 @@ from app.core.security import (
     new_secret,
     new_sid,
     utcnow,
+    validate_password,
 )
 from app.core.session_guard import forget_auth_version
 from app.repositories.membership_repository import MembershipRepository
@@ -123,6 +125,22 @@ class AuthService:
         self.sessions.revoke_all(person_id)
         log_auth_version_bump(person_id=person_id, reason="logout_all")
         logger.info("logout_all person_id=%s", person_id)
+
+    def forgot(self, email: str) -> None:
+        self.authenticator.forgot_password(normalize_email(email), settings.PUBLIC_APP_URL)
+
+    def reset_password(self, token: str, new_password: str) -> None:
+        validate_password(new_password)
+        self.authenticator.reset_password(token, new_password)
+
+    def change_password(self, person_id: int, current_password: str, new_password: str) -> None:
+        validate_password(new_password)
+        self.authenticator.change_password(person_id, current_password, new_password)
+        forget_auth_version(person_id)
+        self.refreshes.revoke_all(person_id)
+        self.sessions.revoke_all(person_id)
+        log_auth_version_bump(person_id=person_id, reason="change_password")
+        logger.info("change_password person_id=%s", person_id)
 
     def session_view(self, person_id: int) -> SessionOut:
         person = self.authenticator.person_state(person_id)

@@ -11,6 +11,15 @@ import { ROUTES } from "@/routes"
 import { useLoaderStore } from "@/store/loader.store"
 
 const LoginPage = lazy(() => import("@/pages/LoginPage").then((m) => ({ default: m.LoginPage })))
+const ForgotPasswordPage = lazy(() =>
+  import("@/pages/ForgotPasswordPage").then((m) => ({ default: m.ForgotPasswordPage })),
+)
+const ResetPasswordPage = lazy(() =>
+  import("@/pages/ResetPasswordPage").then((m) => ({ default: m.ResetPasswordPage })),
+)
+const ChangePasswordPage = lazy(() =>
+  import("@/pages/ChangePasswordPage").then((m) => ({ default: m.ChangePasswordPage })),
+)
 const InboxPage = lazy(() => import("@/pages/InboxPage").then((m) => ({ default: m.InboxPage })))
 const ConversationPage = lazy(() => import("@/pages/ConversationPage").then((m) => ({ default: m.ConversationPage })))
 const AgentsPage = lazy(() => import("@/pages/AgentsPage").then((m) => ({ default: m.AgentsPage })))
@@ -55,10 +64,13 @@ export default function App() {
       <Suspense fallback={<PageFallback />}>
         <Routes>
           <Route path={ROUTES.login} element={<LoginPage />} />
+          <Route path={ROUTES.forgotPassword} element={<ForgotPasswordPage />} />
+          <Route path={ROUTES.resetPassword} element={<ResetPasswordPage />} />
           <Route element={<PrivateRoute />}>
             <Route element={<AppShell />}>
               <Route path={ROUTES.inbox} element={<InboxPage />} />
               <Route path="/atendimentos/:id" element={<ConversationPage />} />
+              <Route path={ROUTES.changePassword} element={<ChangePasswordPage />} />
               <Route element={<AdminRoute />}>
                 <Route path={ROUTES.agents} element={<AgentsPage />} />
               </Route>

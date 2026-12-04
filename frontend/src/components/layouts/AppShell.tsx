@@ -1,21 +1,39 @@
-import { LogOut, MessageSquare, Users } from "lucide-react"
-import { NavLink, Outlet } from "react-router-dom"
+import { KeyRound, LogOut, MessageSquare, Users } from "lucide-react"
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom"
 
 import { Button } from "@/components/ui/button"
-import { useLogout } from "@/hooks/useSession"
 import { ROUTES } from "@/routes"
+import { logout, logoutAll } from "@/services/auth.service"
 import { useAuthStore } from "@/store/auth.store"
 import { cn } from "@/utils/cn"
 import { roleLabel } from "@/utils/format"
 
 export function AppShell() {
   const user = useAuthStore((state) => state.user)
-  const logout = useLogout()
+  const navigate = useNavigate()
+
+  async function sair() {
+    try {
+      await logout()
+    } finally {
+      useAuthStore.getState().clear()
+      navigate(ROUTES.login, { replace: true })
+    }
+  }
+
+  async function sairTodos() {
+    try {
+      await logoutAll()
+    } finally {
+      useAuthStore.getState().clear()
+      navigate(ROUTES.login, { replace: true })
+    }
+  }
 
   return (
     <div className="min-h-screen">
       <header className="border-b border-border bg-card">
-        <div className="mx-auto flex max-w-5xl items-center gap-4 px-4 py-3">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-4 px-4 py-3">
           <span className="font-semibold">Helper</span>
           <NavLink
             to={ROUTES.inbox}
@@ -37,14 +55,21 @@ export function AppShell() {
               Atendentes
             </NavLink>
           ) : null}
-          <div className="ml-auto flex items-center gap-3 text-sm">
+          <div className="ml-auto flex flex-wrap items-center gap-3 text-sm">
             <span className="text-muted-foreground">
               {user?.full_name}
               {user ? ` · ${roleLabel(user.role)}` : ""}
             </span>
-            <Button type="button" variant="ghost" size="sm" onClick={() => void logout()}>
+            <Link to={ROUTES.changePassword} className="inline-flex items-center gap-1">
+              <KeyRound className="h-4 w-4" />
+              Senha
+            </Link>
+            <Button type="button" variant="ghost" size="sm" onClick={() => void sair()}>
               <LogOut className="h-4 w-4" />
               Sair
+            </Button>
+            <Button type="button" variant="ghost" size="sm" onClick={() => void sairTodos()}>
+              Sair de todos
             </Button>
           </div>
         </div>

@@ -5,7 +5,7 @@ import { useLoaderStore } from "@/store/loader.store"
 import { toastError, toastWarning } from "@/store/toast.store"
 import { apiErrorMessage } from "@/utils/api-error"
 
-const PUBLIC_PATHS = ["/login"]
+const PUBLIC_PATHS = ["/login", "/forgot-password", "/reset-password"]
 
 type RequestConfig = InternalAxiosRequestConfig & {
   skipAuthRefresh?: boolean
@@ -109,7 +109,9 @@ api.interceptors.response.use(
       config.skipAuthRefresh ||
       config._retried ||
       url.includes("/auth/login") ||
-      url.includes("/auth/refresh")
+      url.includes("/auth/refresh") ||
+      url.includes("/auth/forgot-password") ||
+      url.includes("/auth/reset-password")
     if (error.response?.status === 401 && !skip) {
       config._retried = true
       try {

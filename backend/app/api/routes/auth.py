@@ -4,15 +4,17 @@ from app.api.cookies import clear_auth_cookies, no_store
 from app.api.dependencies.auth import get_actor, optional_actor
 from app.api.dependencies.services import get_auth_service
 from app.api.responses import json_data
-from app.api.transport import read_refresh, respond_session
+from app.api.transport import read_refresh, respond_session, use_cookie_transport
 from app.core.account_limit import check_account_limit
 from app.core.exceptions import AppError
 from app.core.limiter import limiter
-from app.schemas.auth import LoginIn, SessionOut
-from app.schemas.common import Envelope
+from app.schemas.auth import ChangePasswordIn, ForgotIn, LoginIn, ResetIn, SessionOut
+from app.schemas.common import Envelope, MessageOut
 from app.services.auth_service import AuthService
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+
+FORGOT_MESSAGE = "Se o e-mail existir, enviaremos as instruções."
 
 
 def _label(request: Request) -> str | None:
@@ -90,3 +92,48 @@ def me(request: Request, service: AuthService = Depends(get_auth_service)):
     actor = get_actor(request)
     view = service.session_view(actor.person_id)
     return json_data(view.model_dump(mode="json"))
+
+
+@router.post(
+    "/forgot-password",
+    response_model=Envelope[MessageOut],
+    summary="Esqueci a senha",
+    description="Repassa o e-mail ao Auther. A resposta é a mesma exista ou não o e-mail.",
+)
+@limiter.limit("10/minute")
+def forgot_password(request: Request, body: ForgotIn, service: AuthService = Depends(get_auth_service)):
+    check_account_limit("forgot", str(body.email))
+    service.forgot(str(body.email))
+    return json_data(MessageOut(message=FORGOT_MESSAGE).model_dump(mode="json"))
+
+
+@router.post(
+    "/reset-password",
+    response_model=Envelope[None],
+    summary="Redefinir senha",
+    description="Repassa o token e a senha nova ao Auther.",
+)
+@limiter.limit("10/minute")
+def reset_password(request: Request, body: ResetIn, service: AuthService = Depends(get_auth_service)):
+    service.reset_password(body.token, body.new_password)
+    return no_store(json_data(None))
+
+
+@router.post(
+    "/change-password",
+    response_model=Envelope[None],
+    summary="Trocar senha",
+    description="Repassa a senha atual e a nova ao Auther e revoga as sessões locais.",
+)
+@limiter.limit("10/minute")
+def change_password(
+    request: Request,
+    body: ChangePasswordIn,
+    service: AuthService = Depends(get_auth_service),
+):
+    actor = get_actor(request)
+    service.change_password(actor.person_id, body.current_password, body.new_password)
+    response = no_store(json_data(None))
+    if use_cookie_transport(request):
+        clear_auth_cookies(response)
+    return response
