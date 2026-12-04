@@ -54,6 +54,8 @@ class ConversationService:
         status: str,
         assignee_person_id: int | None,
         requester_person_id: int | None,
+        company_label: str | None,
+        q: str | None,
         page: int,
         limit: int,
     ) -> tuple[list[ConversationOut], int]:
@@ -64,6 +66,8 @@ class ConversationService:
             status=None if normalized == "all" else normalized,
             assignee_person_id=assignee_person_id,
             requester_person_id=requester_person_id,
+            company_label=(company_label or "").strip() or None,
+            q=(q or "").strip() or None,
             page=page,
             limit=limit,
         )

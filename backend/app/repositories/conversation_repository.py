@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import func
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from app.models.conversation import Conversation
@@ -20,6 +20,8 @@ class ConversationRepository:
         status: str | None,
         assignee_person_id: int | None,
         requester_person_id: int | None,
+        company_label: str | None,
+        q: str | None,
         page: int,
         limit: int,
     ) -> tuple[list[Conversation], int]:
@@ -30,6 +32,23 @@ class ConversationRepository:
             query = query.filter(Conversation.assignee_person_id == assignee_person_id)
         if requester_person_id is not None:
             query = query.filter(Conversation.requester_person_id == requester_person_id)
+        if company_label:
+            query = query.filter(Conversation.company_label.ilike(f"%{company_label}%"))
+        if q:
+            pattern = f"%{q}%"
+            message_match = (
+                self.db.query(Message.id)
+                .filter(Message.conversation_id == Conversation.id, Message.body.ilike(pattern))
+                .exists()
+            )
+            clauses = [
+                Conversation.requester_name.ilike(pattern),
+                Conversation.company_label.ilike(pattern),
+                message_match,
+            ]
+            if q.isdigit():
+                clauses.append(Conversation.id == int(q))
+            query = query.filter(or_(*clauses))
         total = query.count()
         items = (
             query.order_by(Conversation.last_message_at.desc(), Conversation.id.desc())

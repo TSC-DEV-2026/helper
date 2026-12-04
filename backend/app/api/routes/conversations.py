@@ -23,8 +23,9 @@ router = APIRouter(prefix="/conversations", tags=["conversations"])
     response_model=Envelope[Page[ConversationOut]],
     summary="Listar atendimentos",
     description=(
-        "Admin e atendentes. Paginada, mais recente primeiro. Filtros nomeados: "
-        "status (open|resolved|all, padrão open), assignee_person_id, requester_person_id."
+        "Admin e atendentes. Paginada, mais recente primeiro. Filtros: "
+        "status (open|resolved|all), company_label, q (solicitante, empresa, mensagem ou #id), "
+        "assignee_person_id, requester_person_id."
     ),
 )
 def list_conversations(
@@ -32,6 +33,8 @@ def list_conversations(
     limit: int = Query(10, ge=1, le=100),
     fields: str | None = Query(default=None, max_length=500),
     status: str = Query("open", max_length=16),
+    company_label: str | None = Query(default=None, max_length=255),
+    q: str | None = Query(default=None, max_length=255),
     assignee_person_id: int | None = Query(default=None, ge=1),
     requester_person_id: int | None = Query(default=None, ge=1),
     _actor: Actor = Depends(require_member),
@@ -41,6 +44,8 @@ def list_conversations(
         status=status,
         assignee_person_id=assignee_person_id,
         requester_person_id=requester_person_id,
+        company_label=company_label,
+        q=q,
         page=page,
         limit=limit,
     )

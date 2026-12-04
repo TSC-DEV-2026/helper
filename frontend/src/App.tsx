@@ -21,6 +21,9 @@ const ChangePasswordPage = lazy(() =>
   import("@/pages/ChangePasswordPage").then((m) => ({ default: m.ChangePasswordPage })),
 )
 const InboxPage = lazy(() => import("@/pages/InboxPage").then((m) => ({ default: m.InboxPage })))
+const NewConversationPage = lazy(() =>
+  import("@/pages/NewConversationPage").then((m) => ({ default: m.NewConversationPage })),
+)
 const ConversationPage = lazy(() => import("@/pages/ConversationPage").then((m) => ({ default: m.ConversationPage })))
 const AgentsPage = lazy(() => import("@/pages/AgentsPage").then((m) => ({ default: m.AgentsPage })))
 
@@ -69,6 +72,7 @@ export default function App() {
           <Route element={<PrivateRoute />}>
             <Route element={<AppShell />}>
               <Route path={ROUTES.inbox} element={<InboxPage />} />
+              <Route path={ROUTES.newConversation} element={<NewConversationPage />} />
               <Route path="/atendimentos/:id" element={<ConversationPage />} />
               <Route path={ROUTES.changePassword} element={<ChangePasswordPage />} />
               <Route element={<AdminRoute />}>

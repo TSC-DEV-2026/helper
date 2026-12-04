@@ -14,6 +14,8 @@ export type ConversationListParams = {
   page: number
   limit: number
   status: ConversationStatusFilter
+  company_label?: string
+  q?: string
 }
 
 export async function list(params: ConversationListParams): Promise<Paginated<Conversation>> {

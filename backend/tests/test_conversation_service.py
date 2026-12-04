@@ -40,13 +40,20 @@ class FakeConversationRepo:
     def get(self, conversation_id):
         return next((c for c in self.convs if c.id == conversation_id), None)
 
-    def list_page(self, *, status, assignee_person_id, requester_person_id, page, limit):
+    def list_page(self, *, status, assignee_person_id, requester_person_id, company_label, q, page, limit):
         rows = [
             c
             for c in self.convs
             if (status is None or c.status == status)
             and (assignee_person_id is None or c.assignee_person_id == assignee_person_id)
             and (requester_person_id is None or c.requester_person_id == requester_person_id)
+            and (not company_label or (c.company_label and company_label.lower() in c.company_label.lower()))
+            and (
+                not q
+                or (c.requester_name and q.lower() in c.requester_name.lower())
+                or (c.company_label and q.lower() in c.company_label.lower())
+                or (q.isdigit() and c.id == int(q))
+            )
         ]
         start = (page - 1) * limit
         return rows[start : start + limit], len(rows)
@@ -135,12 +142,36 @@ def test_lista_filtra_status_padrao_open():
     one = service.create(1, "admin", ConversationCreate(requester_person_id=99))
     two = service.create(1, "admin", ConversationCreate(requester_person_id=98))
     service.update(two.id, 1, ConversationUpdate(status="resolved"))
-    items, total = service.list(status="open", assignee_person_id=None, requester_person_id=None, page=1, limit=10)
+    items, total = service.list(
+        status="open",
+        assignee_person_id=None,
+        requester_person_id=None,
+        company_label=None,
+        q=None,
+        page=1,
+        limit=10,
+    )
     assert [i.id for i in items] == [one.id] and total == 1
-    _items, total_all = service.list(status="all", assignee_person_id=None, requester_person_id=None, page=1, limit=10)
+    _items, total_all = service.list(
+        status="all",
+        assignee_person_id=None,
+        requester_person_id=None,
+        company_label=None,
+        q=None,
+        page=1,
+        limit=10,
+    )
     assert total_all == 2
     with pytest.raises(AppError):
-        service.list(status="foo", assignee_person_id=None, requester_person_id=None, page=1, limit=10)
+        service.list(
+            status="foo",
+            assignee_person_id=None,
+            requester_person_id=None,
+            company_label=None,
+            q=None,
+            page=1,
+            limit=10,
+        )
 
 
 def test_atribuir_so_membro_ativo_e_null_remove():
