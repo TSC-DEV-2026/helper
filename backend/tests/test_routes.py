@@ -55,13 +55,13 @@ def test_fluxo_de_conversa(client):
     assert sent.status_code == 201
     assert sent.json()["data"]["author_name"] == "Admin Um"
 
-    resolved = client.put(f"/api/v1/conversations/{conv['id']}", json={"status": "resolved"})
-    assert resolved.json()["data"]["status"] == "resolved"
+    closed = client.put(f"/api/v1/conversations/{conv['id']}", json={"status": "closed"})
+    assert closed.json()["data"]["status"] == "closed"
     assert client.get("/api/v1/conversations").json()["data"]["total"] == 0
-    assert client.get("/api/v1/conversations?status=resolved").json()["data"]["total"] == 1
+    assert client.get("/api/v1/conversations?status=closed").json()["data"]["total"] == 1
 
     detail = client.get(f"/api/v1/conversations/{conv['id']}?fields=id,status").json()["data"]
-    assert detail == {"id": conv["id"], "status": "resolved"}
+    assert detail == {"id": conv["id"], "status": "closed"}
 
     assert client.get("/api/v1/conversations/999").status_code == 404
     assert client.get("/api/v1/conversations?status=xyz").status_code == 400

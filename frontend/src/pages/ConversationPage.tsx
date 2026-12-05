@@ -1,10 +1,8 @@
 import {
   ArrowLeft,
   Building2,
-  CheckCircle2,
   Paperclip,
   RefreshCw,
-  RotateCcw,
   Send,
   UserCheck,
   XCircle,
@@ -104,7 +102,7 @@ export function ConversationPage() {
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+    if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault()
       void submit()
     }
@@ -131,8 +129,6 @@ export function ConversationPage() {
   }
 
   const closed = conversation.status === "closed"
-  const resolved = conversation.status === "resolved"
-  const ended = closed || resolved
   const assignedToMe = conversation.assignee_person_id === userId
 
   return (
@@ -175,23 +171,12 @@ export function ConversationPage() {
               Pegar pra mim
             </Button>
           )}
-          {ended ? (
-            <Button variant="outline" size="sm" disabled={busy} onClick={() => void setStatus("open")}>
-              <RotateCcw className="h-4 w-4" aria-hidden />
-              Reabrir
+          {!closed ? (
+            <Button variant="outline" size="sm" disabled={busy} onClick={() => void setStatus("closed")}>
+              <XCircle className="h-4 w-4" aria-hidden />
+              Fechar
             </Button>
-          ) : (
-            <>
-              <Button variant="success" size="sm" disabled={busy} onClick={() => void setStatus("resolved")}>
-                <CheckCircle2 className="h-4 w-4" aria-hidden />
-                Resolver
-              </Button>
-              <Button variant="outline" size="sm" disabled={busy} onClick={() => void setStatus("closed")}>
-                <XCircle className="h-4 w-4" aria-hidden />
-                Encerrar
-              </Button>
-            </>
-          )}
+          ) : null}
         </div>
       </div>
 
@@ -207,7 +192,7 @@ export function ConversationPage() {
       </Card>
 
       {closed ? (
-        <p className="mt-3 text-center text-sm text-muted-foreground">Atendimento encerrado. Reabra para continuar.</p>
+        <p className="mt-3 text-center text-sm text-muted-foreground">Atendimento fechado.</p>
       ) : (
         <form className="mt-3 flex items-end gap-2" onSubmit={submit}>
           <input
@@ -222,7 +207,7 @@ export function ConversationPage() {
           </Button>
           <Textarea
             rows={2}
-            placeholder={resolved ? "Enviar uma mensagem reabre o atendimento…" : "Escreva uma resposta (Ctrl+Enter envia)"}
+            placeholder="Escreva uma resposta…"
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={onKeyDown}

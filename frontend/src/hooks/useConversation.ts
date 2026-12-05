@@ -92,8 +92,7 @@ export function useConversation(id: number) {
     try {
       await conversationService.update(id, { status })
       await load()
-      const label = status === "resolved" ? "resolvido" : status === "closed" ? "encerrado" : "reaberto"
-      toastSuccess(`Atendimento ${label}.`)
+      toastSuccess(status === "closed" ? "Atendimento fechado." : "Atendimento atualizado.")
     } catch {
       // interceptor
     } finally {

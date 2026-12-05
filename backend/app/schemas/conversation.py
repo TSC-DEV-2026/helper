@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-ConversationStatus = Literal["open", "resolved", "closed"]
+ConversationStatus = Literal["open", "closed"]
 
 
 class MessageCreate(BaseModel):

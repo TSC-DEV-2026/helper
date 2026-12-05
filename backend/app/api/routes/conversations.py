@@ -27,7 +27,7 @@ MAX_UPLOAD = 10 * 1024 * 1024
     summary="Listar atendimentos",
     description=(
         "Admin e atendentes. Paginada, mais recente primeiro. Filtros: "
-        "status (open|resolved|closed|all), company_label, q (solicitante, empresa, mensagem ou #id), "
+        "status (open|closed|all), company_label, q (solicitante, empresa, mensagem ou #id), "
         "assignee_person_id, requester_person_id."
     ),
 )
@@ -141,7 +141,7 @@ async def send_attachment(
     response_model=Envelope[ConversationOut],
     summary="Atualizar atendimento",
     description=(
-        "Altera o status (open|resolved|closed) e/ou o responsável. "
+        "Altera o status (open|closed) e/ou o responsável. "
         "Enviar assignee_person_id null remove o responsável; omitir não altera."
     ),
 )

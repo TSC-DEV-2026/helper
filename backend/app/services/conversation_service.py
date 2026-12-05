@@ -27,9 +27,9 @@ from app.services.storage_service import StorageService
 logger = logging.getLogger("helper.conversations")
 
 PREVIEW_MAX = 120
-STATUS_FILTERS = {"open", "resolved", "closed", "all"}
+STATUS_FILTERS = {"open", "closed", "all"}
 ACTIVE_STATUSES = {"open"}
-ENDED_STATUSES = {"resolved", "closed"}
+ENDED_STATUSES = {"closed"}
 
 
 def _now() -> datetime:
@@ -165,11 +165,7 @@ class ConversationService:
             raise AppError(400, "A mensagem não pode ficar vazia")
         self._assert_can_message(row)
         now = _now()
-        reopened = row.status == "resolved"
         message = self._append(row, actor_person_id, self._author_role(row, actor_person_id, actor_role), body, now)
-        if reopened:
-            row.status = "open"
-            self.conversations.save(row)
         names = self._names([actor_person_id])
         return self._message_out(message, names)
 
@@ -193,7 +189,6 @@ class ConversationService:
             filename=filename,
         )
         now = _now()
-        reopened = row.status == "resolved"
         message = self._append(
             row,
             actor_person_id,
@@ -204,9 +199,6 @@ class ConversationService:
             attachment_name=(filename or "arquivo")[:255],
             attachment_content_type=normalized,
         )
-        if reopened:
-            row.status = "open"
-            self.conversations.save(row)
         names = self._names([actor_person_id])
         return self._message_out(message, names)
 
@@ -227,12 +219,8 @@ class ConversationService:
             row.assignee_person_id = target
         row.updated_at = now
         self.conversations.save(row)
-        if changed_status == "resolved":
-            self._append(row, actor_person_id, "system", "Conversa marcada como resolvida.", now)
-        elif changed_status == "closed":
-            self._append(row, actor_person_id, "system", "Atendimento encerrado.", now)
-        elif changed_status == "open":
-            self._append(row, actor_person_id, "system", "Conversa reaberta.", now)
+        if changed_status == "closed":
+            self._append(row, actor_person_id, "system", "Atendimento fechado.", now)
         previews = self.conversations.last_message_bodies([row.id])
         names = self._names([row.assignee_person_id] if row.assignee_person_id else [])
         return self._out(row, names, previews.get(row.id))
@@ -274,15 +262,17 @@ class ConversationService:
     @staticmethod
     def _assert_can_message(row: Conversation) -> None:
         if row.status == "closed":
-            raise AppError(400, "Atendimento encerrado")
+            raise AppError(400, "Atendimento fechado")
 
     @staticmethod
     def _assert_status_transition(current: str, new: str) -> None:
-        if new not in {"open", "resolved", "closed"}:
+        if new not in {"open", "closed"}:
             raise AppError(400, "Status inválido")
         if current == new:
             return
-        if new == "open" and current not in ENDED_STATUSES:
+        if new == "open":
+            raise AppError(400, "Não é possível reabrir o atendimento")
+        if current != "open" or new != "closed":
             raise AppError(400, "Status inválido")
 
     def _append(

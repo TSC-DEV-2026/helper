@@ -20,7 +20,7 @@ export type SessionUser = {
   role: Role
 }
 
-export type ConversationStatus = "open" | "resolved" | "closed"
+export type ConversationStatus = "open" | "closed"
 export type ConversationStatusFilter = ConversationStatus | "all"
 export type AuthorRole = "requester" | "agent" | "admin" | "system"
 

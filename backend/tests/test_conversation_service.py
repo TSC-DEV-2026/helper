@@ -154,21 +154,25 @@ def test_agente_responde_com_papel_agent_e_admin_com_papel_admin():
     assert by_admin.author_role == "admin"
 
 
-def test_resolver_gera_mensagem_de_sistema_e_nova_mensagem_reabre():
+def test_fechar_gera_mensagem_de_sistema_e_bloqueia_reabrir():
     service = _service()
     conv = service.create(1, "admin", ConversationCreate(requester_person_id=99, first_message="x"))
-    resolved = service.update(conv.id, 2, ConversationUpdate(status="resolved"))
-    assert resolved.status == "resolved"
+    closed = service.update(conv.id, 2, ConversationUpdate(status="closed"))
+    assert closed.status == "closed"
     assert service.get(conv.id).messages[-1].author_role == "system"
-    service.add_message(conv.id, 2, "agent", MessageCreate(body="mais uma"))
-    assert service.get(conv.id).status == "open"
+    with pytest.raises(AppError) as blocked:
+        service.add_message(conv.id, 2, "agent", MessageCreate(body="mais uma"))
+    assert blocked.value.status_code == 400
+    with pytest.raises(AppError) as reopen:
+        service.update(conv.id, 2, ConversationUpdate(status="open"))
+    assert reopen.value.status_code == 400
 
 
 def test_lista_filtra_status_padrao_open():
     service = _service()
     one = service.create(1, "admin", ConversationCreate(requester_person_id=99))
     two = service.create(1, "admin", ConversationCreate(requester_person_id=98))
-    service.update(two.id, 1, ConversationUpdate(status="resolved"))
+    service.update(two.id, 1, ConversationUpdate(status="closed"))
     items, total = service.list(
         status="open",
         assignee_person_id=None,
