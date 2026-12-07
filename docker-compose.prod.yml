@@ -10,7 +10,7 @@ services:
       POSTGRES_PASSWORD: helper
       POSTGRES_DB: helper
     ports:
-      - "127.0.0.1:5435:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - helper_pgdata:/var/lib/postgresql/data
     healthcheck:
