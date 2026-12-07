@@ -9,6 +9,6 @@ COPY app ./app
 COPY alembic ./alembic
 COPY alembic.ini main.py ./
 
-EXPOSE 8004
+EXPOSE 8001
 
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8004", "--proxy-headers", "--forwarded-allow-ips=*"]
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8001", "--proxy-headers", "--forwarded-allow-ips=*"]

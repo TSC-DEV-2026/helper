@@ -12,11 +12,11 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
     REFRESH_TOKEN_EXPIRE_DAYS: int = 30
     ENVIRONMENT: str = "development"
-    CORS_ORIGINS: str = "http://localhost:5176"
-    PUBLIC_APP_URL: str = "http://localhost:5176"
+    CORS_ORIGINS: str = "http://localhost:5174"
+    PUBLIC_APP_URL: str = "http://localhost:5174"
     COOKIE_SECURE: bool = False
     COOKIE_SAMESITE: str = "lax"
-    AUTHENTICATOR_BASE_URL: str = "http://localhost:8001"
+    AUTHENTICATOR_BASE_URL: str = "http://localhost:8000"
     AUTHENTICATOR_API_KEY: str
     # Chave para o Ponto (e outros sistemas) mintarem sessão do widget
     INTERNAL_API_KEY: str = ""

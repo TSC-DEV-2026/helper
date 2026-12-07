@@ -6,9 +6,9 @@ Escopo de produto: [`cursor_instructions/`](cursor_instructions/README.md).
 
 | Parte | Pasta | Porta |
 |---|---|---|
-| API (FastAPI) | `backend/` | 8004 |
-| Site (React + Vite) | `frontend/` | 5176 |
-| Auther (identidade) | outro repositório | 8001 |
+| API (FastAPI) | `backend/` | 8001 |
+| Site (React + Vite) | `frontend/` | 5174 |
+| Auther (identidade) | outro repositório | 8000 |
 | App | `mobile/` (vazio) | — |
 
 Ainda **não** há widget nem integração com o Sistema Ponto.
@@ -17,16 +17,16 @@ Ainda **não** há widget nem integração com o Sistema Ponto.
 
 - Python 3.11+ e Node 20+
 - PostgreSQL com um banco vazio (ex.: `Helper`) — localmente o `rodar.ps1` abre o túnel na porta **5433**
-- **Auther rodando em `http://localhost:8001`**, com uma `AUTHENTICATOR_API_KEY` válida (a mesma chave das rotas `/api/v1/internal` do Auther)
+- **Auther rodando em `http://localhost:8000`**, com uma `AUTHENTICATOR_API_KEY` válida (a mesma chave das rotas `/api/v1/internal` do Auther)
 
 ## Atalho local (como Auther / Ponto)
 
 1. Copie `backend/.env.example` → `backend/.env` e preencha
 2. Dê dois cliques em `rodar.bat` (ou rode `.\rodar.ps1`)
 
-O atalho pergunta se atualiza o código (`git pull`), sobe o venv, abre o túnel do banco (5433), roda o Alembic, instala o site e sobe API **8004** + Vite **5176**.
+O atalho pergunta se atualiza o código (`git pull`), sobe o venv, abre o túnel do banco (5433), roda o Alembic, instala o site e sobe API **8001** + Vite **5174**.
 
-## Rodar a API na mão (porta 8004)
+## Rodar a API na mão (porta 8001)
 
 ```powershell
 cd backend
@@ -35,7 +35,7 @@ python -m venv .venv
 pip install -r requirements.txt
 copy .env.example .env     # edite o .env (abaixo)
 alembic upgrade head
-uvicorn main:app --reload --port 8004
+uvicorn main:app --reload --port 8001
 ```
 
 No `.env`:
@@ -45,11 +45,11 @@ No `.env`:
 - `JWT_SECRET_KEY` — qualquer segredo; `python scripts/generate_jwt_keys.py` gera `JWT_PRIVATE_KEY`/`JWT_PUBLIC_KEY` (Ed25519). Sem as chaves, em desenvolvimento a API gera um par por processo e as sessões caem a cada reinício
 - `SEED_ADMIN_CPF`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_FULL_NAME` — primeiro admin. Ao subir, a API cria/acha a pessoa no Auther e grava o vínculo `admin`. Com `SEED_ADMIN_PASSWORD`, a pessoa já fica com senha; sem senha, o Auther convida por e-mail
 
-Swagger: <http://localhost:8004/docs> (desligado com `ENVIRONMENT=production`).
+Swagger: <http://localhost:8001/docs> (desligado com `ENVIRONMENT=production`).
 
 Testes (sem banco e sem Auther): `pytest` dentro de `backend/`.
 
-## Rodar o site na mão (porta 5176)
+## Rodar o site na mão (porta 5174)
 
 ```powershell
 cd frontend
@@ -57,14 +57,14 @@ npm install
 npm run dev
 ```
 
-Abra <http://localhost:5176>. O Vite faz proxy de `/api` para `http://localhost:8004`, então o cookie de sessão fica no mesmo origin. `npm run build` roda o `tsc` e o build de produção.
+Abra <http://localhost:5174>. O Vite faz proxy de `/api` para `http://localhost:8001`, então o cookie de sessão fica no mesmo origin. `npm run build` roda o `tsc` e o build de produção.
 
 ## Produção (Docker)
 
 Mesmo padrão do Auther, na rede `zioncor-prod_zioncor`:
 
-- `backend/Dockerfile` — API na 8004
-- `frontend/Dockerfile` + `nginx.conf` — site com proxy `/api` → `helper-api:8004`
+- `backend/Dockerfile` — API na 8001
+- `frontend/Dockerfile` + `nginx.conf` — site com proxy `/api` → `helper-api:8001`
 - `docker-compose.prod.yml`
 - `deploy.sh` — `git pull` + build/up + `alembic upgrade head`
 
