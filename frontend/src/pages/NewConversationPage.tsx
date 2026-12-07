@@ -7,18 +7,15 @@ import { Label } from "@/components/ui/label"
 import { ROUTES } from "@/routes"
 import * as conversationService from "@/services/conversation.service"
 import { toastSuccess } from "@/store/toast.store"
-import { apiErrorMessage } from "@/utils/api-error"
 
 export function NewConversationPage() {
   const navigate = useNavigate()
   const [companyLabel, setCompanyLabel] = useState("")
   const [firstMessage, setFirstMessage] = useState("")
-  const [error, setError] = useState("")
   const [saving, setSaving] = useState(false)
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
-    setError("")
     setSaving(true)
     try {
       const created = await conversationService.create({
@@ -27,8 +24,8 @@ export function NewConversationPage() {
       })
       toastSuccess("Atendimento aberto.")
       navigate(ROUTES.conversation(created.id), { replace: true })
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : apiErrorMessage(caught))
+    } catch {
+      // o interceptor já mostra o aviso
     } finally {
       setSaving(false)
     }
@@ -61,7 +58,6 @@ export function NewConversationPage() {
           maxLength={5000}
         />
       </div>
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
       <div className="flex items-center gap-3">
         <Button type="submit" disabled={saving}>
           Abrir atendimento

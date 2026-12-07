@@ -7,21 +7,18 @@ import { Label } from "@/components/ui/label"
 import { ROUTES } from "@/routes"
 import { changePassword } from "@/services/auth.service"
 import { useAuthStore } from "@/store/auth.store"
+import { toastError, toastSuccess } from "@/store/toast.store"
 
 export function ChangePasswordPage() {
   const navigate = useNavigate()
   const [currentPassword, setCurrentPassword] = useState("")
   const [newPassword, setNewPassword] = useState("")
   const [confirm, setConfirm] = useState("")
-  const [message, setMessage] = useState("")
-  const [error, setError] = useState("")
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
-    setError("")
-    setMessage("")
     if (newPassword !== confirm) {
-      setError("A confirmação não confere com a senha nova.")
+      toastError("A confirmação não confere com a senha nova.")
       return
     }
     try {
@@ -30,10 +27,10 @@ export function ChangePasswordPage() {
       setNewPassword("")
       setConfirm("")
       useAuthStore.getState().clear()
-      setMessage("Senha alterada. As outras sessões foram encerradas.")
+      toastSuccess("Senha alterada. As outras sessões foram encerradas.")
       navigate(ROUTES.login, { replace: true })
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Não foi possível trocar a senha.")
+    } catch {
+      // o interceptor já mostra o aviso
     }
   }
 
@@ -77,8 +74,6 @@ export function ChangePasswordPage() {
           required
         />
       </div>
-      {message ? <p className="text-sm">{message}</p> : null}
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
       <Button type="submit">Salvar</Button>
     </form>
   )
