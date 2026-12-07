@@ -15,7 +15,7 @@ Assuntos **ainda não fechados**. O Cursor não deve transformar isto em regra d
 5. **Notificações** — e-mail/push quando chega mensagem nova (para agente e/ou solicitante).
 6. **Anexos** — na v1 ou depois.
 7. **Tempo real** — WebSocket na v1 ou polling.
-8. ~~**Portas / host locais e de produção**~~ — decidido: API **8004**, Vite **5176**, túnel do banco **5433** (Auther 8001/5432, Ponto 8003/5434).
+8. ~~**Portas / host locais e de produção**~~ — decidido: API **8001**, Vite **5174**, túnel do banco **5433** (Auther 8000/5432, Ponto 8003/5435).
 9. **Repo Git** — Helper já tem pasta no workspace; remoto GitHub e fluxo de PR iguais aos outros sistemas, quando for versionar.
 10. **Filas** — uma fila só na v1, ou filas por assunto depois?
 
@@ -51,7 +51,7 @@ Escolhidos para destravar a primeira implementação (`backend/` e `frontend/`).
 | 4. Quem vê o balão | Só `admin` e `manager` no Sistemaponto |
 | 6. Anexos | R2 bucket do Helper; imagens + zip/rar; máx. 10 MB |
 | 7. Tempo real | **Polling** (~2,5s na conversa, ~5s na inbox) |
-| 8. Portas | API **8004**, Vite **5176**, túnel DB **5433** (Auther 8001/5432, Ponto 8003/5434) |
+| 8. Portas | API **8001**, Vite **5174**, túnel DB **5433** (Auther 8000/5432, Ponto 8003/5435) |
 
 Papéis locais: `admin` e `agent` (`memberships`, uma linha por pessoa; `active=false` bloqueia login e revoga sessões). O Helper mantém sempre pelo menos um admin ativo.
 

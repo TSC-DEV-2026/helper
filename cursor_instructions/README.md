@@ -17,5 +17,5 @@ O nome provisório (e atual) do produto é **Helper**.
 
 A stack tecnológica segue o padrão dos outros sistemas do workspace (API FastAPI, site React/Vite, autenticação pelo Auther). Estes documentos definem **produto e comportamento**, não reinventam a stack.
 
-Há código em `backend/` (FastAPI, porta 8004) e `frontend/` (React/Vite, porta 5176); `mobile/` segue vazio. Como rodar: `../README.md`. Padrões adotados na v1: seção 5 do `08-OPEN-DECISIONS-AND-GUARDRAILS.md`.
+Há código em `backend/` (FastAPI, porta 8001) e `frontend/` (React/Vite, porta 5174); `mobile/` segue vazio. Como rodar: `../README.md`. Padrões adotados na v1: seção 5 do `08-OPEN-DECISIONS-AND-GUARDRAILS.md`.
 
