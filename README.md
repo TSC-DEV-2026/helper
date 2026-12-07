@@ -16,7 +16,7 @@ Ainda **não** há widget nem integração com o Sistema Ponto.
 ## Pré-requisitos
 
 - Python 3.11+ e Node 20+
-- PostgreSQL com um banco vazio (ex.: `Helper`) — localmente o `rodar.ps1` abre o túnel na porta **5435**
+- PostgreSQL com um banco vazio (ex.: `Helper`) — localmente o `rodar.ps1` abre o túnel na porta **5433**
 - **Auther rodando em `http://localhost:8001`**, com uma `AUTHENTICATOR_API_KEY` válida (a mesma chave das rotas `/api/v1/internal` do Auther)
 
 ## Atalho local (como Auther / Ponto)
@@ -24,7 +24,7 @@ Ainda **não** há widget nem integração com o Sistema Ponto.
 1. Copie `backend/.env.example` → `backend/.env` e preencha
 2. Dê dois cliques em `rodar.bat` (ou rode `.\rodar.ps1`)
 
-O atalho pergunta se atualiza o código (`git pull`), sobe o venv, abre o túnel do banco (5435), roda o Alembic, instala o site e sobe API **8004** + Vite **5176**.
+O atalho pergunta se atualiza o código (`git pull`), sobe o venv, abre o túnel do banco (5433), roda o Alembic, instala o site e sobe API **8004** + Vite **5176**.
 
 ## Rodar a API na mão (porta 8004)
 
@@ -40,7 +40,7 @@ uvicorn main:app --reload --port 8004
 
 No `.env`:
 
-- `DATABASE_URL` — ex.: `postgresql+psycopg://postgres:postgres@localhost:5435/helper`
+- `DATABASE_URL` — ex.: `postgresql+psycopg://postgres:postgres@localhost:5433/helper`
 - `AUTHENTICATOR_BASE_URL` / `AUTHENTICATOR_API_KEY` — do Auther
 - `JWT_SECRET_KEY` — qualquer segredo; `python scripts/generate_jwt_keys.py` gera `JWT_PRIVATE_KEY`/`JWT_PUBLIC_KEY` (Ed25519). Sem as chaves, em desenvolvimento a API gera um par por processo e as sessões caem a cada reinício
 - `SEED_ADMIN_CPF`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_FULL_NAME` — primeiro admin. Ao subir, a API cria/acha a pessoa no Auther e grava o vínculo `admin`. Com `SEED_ADMIN_PASSWORD`, a pessoa já fica com senha; sem senha, o Auther convida por e-mail

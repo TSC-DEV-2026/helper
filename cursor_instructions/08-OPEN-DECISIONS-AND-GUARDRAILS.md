@@ -15,7 +15,7 @@ Assuntos **ainda não fechados**. O Cursor não deve transformar isto em regra d
 5. **Notificações** — e-mail/push quando chega mensagem nova (para agente e/ou solicitante).
 6. **Anexos** — na v1 ou depois.
 7. **Tempo real** — WebSocket na v1 ou polling.
-8. ~~**Portas / host locais e de produção**~~ — decidido: API **8004**, Vite **5176**, túnel do banco **5435** (Auther 8001/5433, Ponto 8003/5434).
+8. ~~**Portas / host locais e de produção**~~ — decidido: API **8004**, Vite **5176**, túnel do banco **5433** (Auther 8001/5432, Ponto 8003/5434).
 9. **Repo Git** — Helper já tem pasta no workspace; remoto GitHub e fluxo de PR iguais aos outros sistemas, quando for versionar.
 10. **Filas** — uma fila só na v1, ou filas por assunto depois?
 
@@ -46,12 +46,12 @@ Escolhidos para destravar a primeira implementação (`backend/` e `frontend/`).
 | Item da seção 2 | Padrão na v1 |
 |---|---|
 | 1. Assumir conversa | **Sem trava.** Qualquer atendente ativo responde. O `assignee_person_id` é rótulo ("Pegar pra mim" / "Soltar") |
-| 2. Status | `open` / `resolved` / `closed` (`Aberto` / `Resolvido` / `Encerrado`). Mensagem em `resolved` reabre; `closed` bloqueia até reabrir. Ambos os lados podem encerrar |
+| 2. Status | `open` / `closed` (`Aberto` / `Fechado`). Fechado não reabre nem aceita mensagem. Ambos os lados podem fechar |
 | 3. Widget SSO | Ponto chama `POST /internal/widget/sessions` (API key) e o balão usa Bearer `typ=widget` em `/api/v1/widget/*` |
 | 4. Quem vê o balão | Só `admin` e `manager` no Sistemaponto |
 | 6. Anexos | R2 bucket do Helper; imagens + zip/rar; máx. 10 MB |
 | 7. Tempo real | **Polling** (~2,5s na conversa, ~5s na inbox) |
-| 8. Portas | API **8004**, Vite **5176**, túnel DB **5435** (Auther 8001/5433, Ponto 8003/5434) |
+| 8. Portas | API **8004**, Vite **5176**, túnel DB **5433** (Auther 8001/5432, Ponto 8003/5434) |
 
 Papéis locais: `admin` e `agent` (`memberships`, uma linha por pessoa; `active=false` bloqueia login e revoga sessões). O Helper mantém sempre pelo menos um admin ativo.
 
